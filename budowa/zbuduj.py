@@ -10,7 +10,8 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import angielski, wikidata, zrodla
+from . import angielski, frazy, wikidata, zrodla
+from .indeks import indeks_z_wynikami
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
 
@@ -57,7 +58,17 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     indeks_zagr = wikidata.indeks_zagraniczny(wikidata.wpisy_zagraniczne(str(nazwy), cmu, respell))
     print(f"nazwy zagraniczne: {sum(len(k) for k in indeks_zagr.values())} wpisów", flush=True)
 
-    manifest = zapisz_shardy([indeks, indeks_en, indeks_zagr], str(out))
+    plik_fraz = FIX / "frazy_mini.tsv" if mini else ZRODLA / "frazy.tsv.gz"
+    indeks_fraz = {}
+    if plik_fraz.exists():
+        indeks_fraz = indeks_z_wynikami(
+            (t, f, w, samogloski(t, wyjatki)) for t, f, w in frazy.wpisy_fraz(str(plik_fraz))
+        )
+        print(f"frazy: {sum(len(k) for k in indeks_fraz.values())} wpisów", flush=True)
+    else:
+        print("frazy: brak pliku zrodla/frazy.tsv.gz — pomijam", flush=True)
+
+    manifest = zapisz_shardy([indeks, indeks_en, indeks_zagr, indeks_fraz], str(out))
     manifest["en"] = True
     zapisz_pule(indeks, str(out / "pula.json"))
     zapisz_pule(indeks_en, str(out / "pula_en.json"), n=8000, bez_flag=4 | 32)

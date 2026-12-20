@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Iterator
 
 from .angielski import samogloski_en
+from .indeks import indeks_z_wynikami
 from .samogloski import samogloski
 
 FLAGA_ZAGR = 8
@@ -112,14 +113,7 @@ def wpisy_zagraniczne(sciezka: str, cmu, respell) -> Iterator[tuple[str, int, in
 
 
 def indeks_zagraniczny(wpisy) -> dict[str, dict[str, tuple[int, int]]]:
-    indeks: dict[str, dict[str, tuple[int, int]]] = defaultdict(dict)
-    for nazwa, flagi, wynik, warianty in wpisy:
-        for nr, wz in enumerate(warianty):
-            nowe = (wynik, flagi) if nr == 0 else (max(0, wynik - 100), flagi | FLAGA_NIEPEWNA)
-            stare = indeks[wz].get(nazwa)
-            if stare is None or nowe[0] > stare[0]:
-                indeks[wz][nazwa] = nowe
-    return indeks
+    return indeks_z_wynikami(wpisy)
 
 
 if __name__ == "__main__":

@@ -146,3 +146,15 @@ def zapisz_pule(indeks, sciezka: str, n: int = 60000, bez_flag: int = 1 | 4 | 8 
         pula[wz].append([t, w])
     with open(sciezka, "w", encoding="utf-8") as f:
         f.write(_json(pula))
+
+
+def indeks_z_wynikami(wpisy) -> dict[str, dict[str, tuple[int, int]]]:
+    """Wpisy (tekst, flagi, wynik, warianty) z gotowym wynikiem — nazwy zagraniczne, frazy."""
+    indeks: dict[str, dict[str, tuple[int, int]]] = defaultdict(dict)
+    for tekst, flagi, wynik, warianty in wpisy:
+        for nr, wz in enumerate(warianty):
+            nowe = (wynik, flagi) if nr == 0 else (max(0, wynik - KARA_NIEPEWNA), flagi | FLAGA_NIEPEWNA)
+            stare = indeks[wz].get(tekst)
+            if stare is None or nowe[0] > stare[0]:
+                indeks[wz][tekst] = nowe
+    return indeks
