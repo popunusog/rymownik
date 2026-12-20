@@ -27,6 +27,9 @@ const stan = {
   globalne: {},
   pula: null,
   krotkie: null,
+  pulaEn: null,
+  krotkieEn: null,
+  kombiEn: [],
   zapytanie: 0,
 };
 
@@ -132,6 +135,7 @@ function ustawWzorzec(wz) {
 function licznik(nazwa) {
   if (nazwa === "notatnik") return Object.values(pamiec.notatnik()).reduce((s, l) => s + l.length, 0);
   if (nazwa === "2" || nazwa === "3") return stan.kombi[nazwa].length;
+  if (nazwa === "en") return (stan.wyniki?.zakladki.en?.length ?? 0) + stan.kombiEn.length;
   return stan.wyniki?.zakladki[nazwa]?.length ?? 0;
 }
 
@@ -227,6 +231,7 @@ function biezacaLista() {
     return lista;
   }
   if (stan.zakladka === "2" || stan.zakladka === "3") lista = stan.kombi[stan.zakladka];
+  else if (stan.zakladka === "en") lista = [...(stan.wyniki?.zakladki.en ?? []), ...stan.kombiEn];
   else lista = stan.wyniki?.zakladki[stan.zakladka] ?? [];
   lista = lista.filter((p) => ukryte[p.tekst.toLowerCase()] !== null);
   return filtruj(lista, { konczy: $("f-konczy").value, zaczyna: $("f-zaczyna").value, zawiera: $("f-zawiera").value });
@@ -331,8 +336,19 @@ async function pulaZMoimi() {
   return pula;
 }
 
+async function pulaAngielska() {
+  if (!stan.pulaEn) {
+    stan.pulaEn = await magazyn.json("pula_en.json");
+    stan.krotkieEn = Object.fromEntries(
+      Object.entries(stan.pulaEn).filter(([wz]) => wz.length === 1).map(([wz, l]) => [wz, l.slice(0, 30)]),
+    );
+  }
+  return stan.pulaEn;
+}
+
 async function liczKombinacje(nr, wyniki) {
   stan.kombi = { "2": [], "3": [] };
+  stan.kombiEn = [];
   if (!wyniki.wykryte || wyniki.blad || opcje().koncowka) return;
   let pula;
   try { pula = await pulaZMoimi(); } catch { return; }
@@ -350,6 +366,18 @@ async function liczKombinacje(nr, wyniki) {
     }
     stan.kombi[slow] = [...zebrane.values()].sort((a, b) => b.wynik - a.wynik).slice(0, 500);
   }
+  try {
+    const pulaEn = await pulaAngielska();
+    if (nr !== stan.zapytanie) return;
+    const zebrane = new Map();
+    for (const wz of wzorce) {
+      for (const k of kombinacje(wz, pulaEn, stan.krotkieEn, { slow: 2, limit: 300, oceny })) {
+        const st = zebrane.get(k.tekst);
+        if (!st || k.wynik > st.wynik) zebrane.set(k.tekst, { ...k, flagi: FLAGI.EN, wzorzec: wz });
+      }
+    }
+    stan.kombiEn = [...zebrane.values()].sort((a, b) => b.wynik - a.wynik).slice(0, 300);
+  } catch {}
 }
 
 let debounce;
@@ -364,6 +392,7 @@ async function wykonajSzukanie() {
   if (!wejscie) {
     stan.wyniki = null;
     stan.kombi = { "2": [], "3": [] };
+    stan.kombiEn = [];
     rysujChipy("");
     rysujZakladki();
     rysujListe();
@@ -374,6 +403,7 @@ async function wykonajSzukanie() {
   if (nr !== stan.zapytanie) return;
   stan.wyniki = wyniki;
   stan.kombi = { "2": [], "3": [] };
+  stan.kombiEn = [];
   rysujChipy(wyniki.wykryte);
   if (wyniki.wykryte && !wyniki.blad) { pamiec.dodajHistorie(wyniki.wykryte); rysujHistorie(); }
   rysujZakladki();
@@ -383,7 +413,7 @@ async function wykonajSzukanie() {
     await liczKombinacje(nr, wyniki);
     if (nr !== stan.zapytanie) return;
     rysujZakladki();
-    if (stan.zakladka === "2" || stan.zakladka === "3") rysujListe();
+    if (["2", "3", "en"].includes(stan.zakladka)) rysujListe();
   }, 0);
 }
 

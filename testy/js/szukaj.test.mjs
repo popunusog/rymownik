@@ -101,3 +101,16 @@ test("filtruj: kończy się, zaczyna, zawiera", () => {
   assert.deepEqual(filtruj(lista, { zaczyna: "ko" }).length, 3);
   assert.deepEqual(filtruj(lista, { zawiera: "WAL" }).map((p) => p.tekst), ["Kowalski"]);
 });
+
+test("EN: tekst czytany angielską wymową", async () => {
+  const w = await szukaj("I know you woman", { ...OPCJE, en: true }, magazyn(), BEZ_OCEN, []);
+  assert.equal(w.wykryte, "aouoe");
+  const pl = await szukaj("I know you woman", OPCJE, magazyn(), BEZ_OCEN, []);
+  assert.notEqual(pl.wykryte, "aouoe");
+});
+
+test("EN: angielskie słowa trafiają do zakładki en", async () => {
+  const w = await szukaj("a i", OPCJE, magazyn(), BEZ_OCEN, []);
+  assert.ok(w.zakladki.en.some((p) => p.tekst === "money"));
+  assert.ok(!w.zakladki["1"].some((p) => p.tekst === "money"));
+});

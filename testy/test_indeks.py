@@ -85,3 +85,22 @@ def test_pula_tylko_male_litery_bez_nazw(tmp_path):
     pula = json.loads((tmp_path / "pula.json").read_text(encoding="utf-8"))
     wszystkie = [t for lst in pula.values() for t, _ in lst]
     assert sorted(wszystkie) == ["kot", "mogę"]
+
+
+def test_shardy_z_kilku_indeksow_nie_scalaja_flag(tmp_path):
+    pl = {"o": {"boss": (300, 0)}}
+    en = {"o": {"boss": (500, 16)}}
+    manifest = zapisz_shardy([pl, en], str(tmp_path))
+    shard = json.loads((tmp_path / "p" / f"{kluczyk('o', manifest['p'], 'p')}.json").read_text(encoding="utf-8"))
+    assert shard["o"] == [["boss", 500, 16], ["boss", 300, 0]]
+
+
+def test_cli_mini_ma_angielski(tmp_path):
+    from budowa.zbuduj import zbuduj
+
+    manifest = zbuduj(str(tmp_path), mini=True)
+    assert manifest["en"] is True
+    en = json.loads((tmp_path / "en_wymowa.json").read_text(encoding="utf-8"))
+    assert en["woman"][0] == "oe"
+    pula_en = json.loads((tmp_path / "pula_en.json").read_text(encoding="utf-8"))
+    assert any(t == "money" for t, _ in pula_en["ai"])

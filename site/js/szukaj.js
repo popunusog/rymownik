@@ -1,6 +1,7 @@
 // Wyszukiwanie po wzorcu samogłosek: tryby dokładny / luźny / joker / końcówka, podział na zakładki.
 
 import { samogloski, parsujWyjatki } from "./samogloski.js";
+import { samogloskiEn } from "./angielski.js";
 
 export const FLAGI = { NAZWA_PL: 1, SLANG: 2, NIEPEWNE: 4, ZAGR: 8, EN: 16, FRAZA: 32, MOJE: 64 };
 export const BLAD_BRAK_SAMOGLOSEK = "Nie znaleziono samogłosek";
@@ -110,7 +111,16 @@ export async function szukaj(wejscie, opcje, magazyn, oceny = { globalne: {}, lo
     return wynik;
   }
   let wykryte = parsujWzorzec(wejscie);
-  if (wykryte === null) wykryte = samogloski(wejscie, wyj)[0] ?? null;
+  if (wykryte === null && opcje.en) {
+    try {
+      wykryte = samogloskiEn(wejscie, await magazyn.json("en_wymowa.json"), wyj).warianty[0] ?? null;
+    } catch {
+      wynik.blad = BLAD_SIECI;
+      return wynik;
+    }
+  } else if (wykryte === null) {
+    wykryte = samogloski(wejscie, wyj)[0] ?? null;
+  }
   if (!wykryte) {
     wynik.blad = BLAD_BRAK_SAMOGLOSEK;
     return wynik;

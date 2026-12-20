@@ -109,7 +109,14 @@ def _json(obj) -> str:
 
 
 def zapisz_shardy(indeks, katalog: str, limit_bajtow: int = 4_000_000) -> dict:
-    listy = {wz: _posortowane(kubel) for wz, kubel in indeks.items() if kubel}
+    """indeks: jeden indeks albo lista indeksów (np. PL i EN) — ten sam tekst z różnych list zostaje osobno."""
+    indeksy = indeks if isinstance(indeks, list) else [indeks]
+    zebrane: dict[str, list[list]] = defaultdict(list)
+    for ind in indeksy:
+        for wz, kubel in ind.items():
+            if kubel:
+                zebrane[wz].extend(_posortowane(kubel))
+    listy = {wz: sorted(lst, key=lambda e: (-e[1], len(e[0]), e[0])) for wz, lst in zebrane.items()}
     rozmiary = {wz: len(_json({wz: lst}).encode("utf-8")) for wz, lst in listy.items()}
     manifest = {"wersja": date.today().isoformat()}
     for rodzaj in ("p", "k"):

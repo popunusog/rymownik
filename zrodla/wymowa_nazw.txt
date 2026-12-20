@@ -1,0 +1,6 @@
+# Wymowa angielskich słów i nazw, których nie ma w słowniku CMU albo CMU czyta je inaczej niż polski raper.
+# Format jak w wyjatki.txt:   słowo = samogłoski | wariant
+nike = a i
+beyonce = i o e | e o e
+adidas = a i a
+woman = o e | u e

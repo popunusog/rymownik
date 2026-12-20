@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import zrodla
+from . import angielski, zrodla
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
 
@@ -43,8 +43,21 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     indeks = zbuduj_indeks(wpisy, "pl", wyjatki, czestosci=czestosci)
     print(f"indeks: {len(indeks)} wzorców, {time.time() - t0:.0f} s", flush=True)
 
-    manifest = zapisz_shardy(indeks, str(out))
+    cmu = angielski.wczytaj_cmu()
+    respell = angielski.wczytaj_respell(str(ZRODLA / "wymowa_nazw.txt"))
+    wpisy_en = list(angielski.wpisy_angielskie(2000 if mini else 30000))
+    wpisy_en += [(s, angielski.FLAGA_EN) for s in respell]
+    indeks_en = zbuduj_indeks(
+        wpisy_en, "en", None, czestosci=czestosci_wordfreq("en"),
+        warianty_fn=lambda t: angielski.samogloski_en(t, cmu, respell),
+    )
+    print(f"angielski: {len(wpisy_en)} słów", flush=True)
+
+    manifest = zapisz_shardy([indeks, indeks_en], str(out))
+    manifest["en"] = True
     zapisz_pule(indeks, str(out / "pula.json"))
+    zapisz_pule(indeks_en, str(out / "pula_en.json"), n=8000, bez_flag=4 | 32)
+    _zapisz_json(out / "en_wymowa.json", {s: angielski.warianty_slowa(s, cmu, respell)[0] for s, _ in wpisy_en})
 
     krotkie: dict[str, list] = defaultdict(list)
     for forma, _ in zrodla.wpisy_listy(str(ZRODLA / "krotkie.txt"), 0):
