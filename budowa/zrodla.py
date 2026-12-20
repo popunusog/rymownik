@@ -1,0 +1,79 @@
+"""Pobieranie i parsowanie źródeł słów: SGJP (Morfeusz), SJP.pl odmiany, listy ręczne."""
+from __future__ import annotations
+
+import gzip
+import io
+import os
+import re
+import urllib.request
+import zipfile
+from typing import Iterator
+
+SGJP_URL = "https://download.sgjp.pl/morfeusz/20261213/sgjp-20261213.tab.gz"
+ODM_URL = "https://sjp.pl/sl/odmiany/sjp-odm-20261204.zip"
+
+FLAGA_NAZWA_PL = 1
+FLAGA_SLANG = 2
+_DOZWOLONE = re.compile(r"^[^\W\d_]+(?:[ '\-][^\W\d_]+)*$")
+_KATEGORIE_POSPOLITE = {"", "nazwa_pospolita"}
+
+
+def poprawna_forma(forma: str) -> bool:
+    return bool(_DOZWOLONE.match(forma))
+
+
+def pobierz(url: str, cache_dir: str) -> str:
+    os.makedirs(cache_dir, exist_ok=True)
+    sciezka = os.path.join(cache_dir, url.rsplit("/", 1)[-1])
+    if not os.path.exists(sciezka):
+        tmp = sciezka + ".part"
+        req = urllib.request.Request(url, headers={"User-Agent": "rymownik-build"})
+        with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
+            while blok := r.read(1 << 20):
+                f.write(blok)
+        os.replace(tmp, sciezka)
+    return sciezka
+
+
+def _otworz_tekst(sciezka: str) -> io.TextIOBase:
+    if sciezka.endswith(".gz"):
+        return gzip.open(sciezka, "rt", encoding="utf-8", newline="")
+    if sciezka.endswith(".zip"):
+        zf = zipfile.ZipFile(sciezka)
+        nazwa = next(n for n in zf.namelist() if n.endswith(".txt") and "README" not in n)
+        return io.TextIOWrapper(zf.open(nazwa), encoding="utf-8", newline="")
+    return open(sciezka, encoding="utf-8", newline="")
+
+
+def wpisy_sgjp(sciezka: str) -> Iterator[tuple[str, int]]:
+    with _otworz_tekst(sciezka) as f:
+        for linia in f:
+            if linia.startswith("#") or "\t" not in linia:
+                continue
+            kol = linia.rstrip("\r\n").split("\t")
+            forma, lemat = kol[0], kol[1]
+            kategoria = kol[3] if len(kol) > 3 else ""
+            if not poprawna_forma(forma):
+                continue
+            nazwa = kategoria not in _KATEGORIE_POSPOLITE or lemat[:1].isupper()
+            yield forma, FLAGA_NAZWA_PL if nazwa else 0
+
+
+def wpisy_odm(sciezka: str) -> Iterator[tuple[str, int]]:
+    with _otworz_tekst(sciezka) as f:
+        for linia in f:
+            formy = [s.strip() for s in linia.rstrip("\r\n").split(",")]
+            if not formy or not formy[0]:
+                continue
+            flaga = FLAGA_NAZWA_PL if formy[0][:1].isupper() else 0
+            for forma in formy:
+                if forma and poprawna_forma(forma):
+                    yield forma, flaga
+
+
+def wpisy_listy(sciezka: str, flagi: int) -> Iterator[tuple[str, int]]:
+    with open(sciezka, encoding="utf-8") as f:
+        for linia in f:
+            linia = linia.split("#", 1)[0].strip()
+            if linia:
+                yield linia, flagi

@@ -1,0 +1,39 @@
+#!DICT-ID pl.sgjp.sgjp-2026.12.14
+#<COPYRIGHT>
+Copyright © 2007–2026 Marcin Woliński, Zbigniew Bronk, Włodzimierz Gruszczyński, Witold Kieraś, Zygmunt Saloni, Danuta Skowrońska, Robert Wołosz
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY COPYRIGHT HOLDERS “AS IS” AND ANY EXPRESS
+OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL COPYRIGHT HOLDERS OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+THE POSSIBILITY OF SUCH DAMAGE.
+#</COPYRIGHT>
+AA	AA:Sm1_pt	subst:pl:nom.gen.dat.acc.inst.loc.voc:m1:pt	nazwa_organizacji	
+AA	AA:Sm3.n_ncol	subst:sg.pl:nom.gen.dat.acc.inst.loc.voc:m3	nazwa_firmy	
+AA	AA:Sm3.n_ncol	subst:sg.pl:nom.gen.dat.acc.inst.loc.voc:n:ncol	nazwa_firmy	
+AAP	AAP	subst:sg.pl:nom.gen.dat.acc.inst.loc.voc:f	nazwa_instytucji	
+Kowalskiego	Kowalski:Sm1	subst:sg:gen.acc:m1	nazwisko	
+Kowalskiego	Kowalskie	subst:sg:gen:n:ncol	nazwa_geograficzna	
+Abchazja	Abchazja	subst:sg:nom:f	nazwa_geograficzna	
+kot	kot:Sm2	subst:sg:nom:m2	nazwa_pospolita	
+kot	kot:Sm1	subst:sg:nom:m1	nazwa_pospolita	pot.,środ.
+Kot	Kot:Sm1	subst:sg:nom:m1	nazwisko	
+ABB-ach	ABBA	subst:pl:loc:f	nazwa_własna	
