@@ -37,4 +37,4 @@ def test_cli_mini_ma_frazy(tmp_path):
     manifest = zbuduj(str(tmp_path), mini=True)
     k = kluczyk("ooei", manifest["p"], "p")
     shard = json.loads((tmp_path / "p" / f"{k}.json").read_text(encoding="utf-8"))
-    assert any(e[0] == "spokojnie mi" and e[2] & 32 for e in shard["ooei"])
+    assert any(t == "spokojnie mi" and f & 32 for t, _, f in shard["ooei"])

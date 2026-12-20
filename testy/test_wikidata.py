@@ -50,4 +50,4 @@ def test_cli_mini_ma_nazwy_zagraniczne(tmp_path):
     manifest = zbuduj(str(tmp_path), mini=True)
     k = kluczyk("ioe", manifest["p"], "p")
     shard = json.loads((tmp_path / "p" / f"{k}.json").read_text(encoding="utf-8"))
-    assert any(e[0] == "Beyoncé" and e[2] & 8 for e in shard["ioe"])
+    assert any(t == "Beyoncé" and f & 8 for t, _, f in shard["ioe"])

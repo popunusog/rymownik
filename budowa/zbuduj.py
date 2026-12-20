@@ -4,14 +4,13 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-import math
 import os
 import shutil
 import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import angielski, frazy, oceny, rap, wikidata, zrodla
+from . import angielski, frazy, oceny, wikidata, zrodla
 from .indeks import indeks_z_wynikami
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
@@ -81,17 +80,7 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     else:
         print("frazy: brak pliku zrodla/frazy.tsv.gz — pomijam", flush=True)
 
-    staty_rap = rap.wczytaj(str(FIX / "rap_mini.tsv" if mini else ZRODLA / "rap.tsv.gz"))
-    indeks_rap = indeks_z_wynikami(
-        (t, frazy.FLAGA_FRAZA, round(math.log10(n + 1) * 100), samogloski(t, wyjatki))
-        for t, n in rap.frazy_rapowe(staty_rap)
-    )
-    indeksy = [indeks, indeks_en, indeks_zagr, indeks_fraz, indeks_rap]
-    rap.wzbogac(indeksy, staty_rap)
-    print(f"rap: {len(staty_rap)} słów i fraz", flush=True)
-
-    podpisy = {t: r.podpis for t, r in staty_rap.items()}
-    manifest = zapisz_shardy(indeksy, str(out), podpisy=podpisy)
+    manifest = zapisz_shardy([indeks, indeks_en, indeks_zagr, indeks_fraz], str(out))
     manifest["en"] = True
     zapisz_pule(indeks, str(out / "pula.json"))
     zapisz_pule(indeks_en, str(out / "pula_en.json"), n=8000, bez_flag=4 | 32)

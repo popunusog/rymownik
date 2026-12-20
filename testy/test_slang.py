@@ -38,5 +38,5 @@ def test_cli_mini_slang_z_obu_plikow(tmp_path):
     def shard(wz):
         k = kluczyk(wz, manifest["p"], "p")
         return json.loads((tmp_path / "p" / f"{k}.json").read_text(encoding="utf-8"))[wz]
-    assert any(e[0] == "essa" and e[2] & 2 for e in shard("ea"))
-    assert any(e[0] == "git gud" and e[2] & 2 for e in shard("iu"))
+    assert any(t == "essa" and f & 2 for t, _, f in shard("ea"))
+    assert any(t == "git gud" and f & 2 for t, _, f in shard("iu"))

@@ -108,21 +108,14 @@ def _json(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
-FLAGA_RAP = 128
-
-
-def zapisz_shardy(indeks, katalog: str, limit_bajtow: int = 4_000_000, podpisy: dict[str, str] | None = None) -> dict:
-    """indeks: jeden indeks albo lista indeksów (np. PL i EN) — ten sam tekst z różnych list zostaje osobno.
-    podpisy: tekst (małe litery) → „Raper – Utwór”; dopisywany jako 4. element wpisów z flagą rapu."""
+def zapisz_shardy(indeks, katalog: str, limit_bajtow: int = 4_000_000) -> dict:
+    """indeks: jeden indeks albo lista indeksów (np. PL i EN) — ten sam tekst z różnych list zostaje osobno."""
     indeksy = indeks if isinstance(indeks, list) else [indeks]
     zebrane: dict[str, list[list]] = defaultdict(list)
     for ind in indeksy:
         for wz, kubel in ind.items():
             if kubel:
-                for e in _posortowane(kubel):
-                    if podpisy and e[2] & FLAGA_RAP and e[0].lower() in podpisy:
-                        e.append(podpisy[e[0].lower()])
-                    zebrane[wz].append(e)
+                zebrane[wz].extend(_posortowane(kubel))
     listy = {wz: sorted(lst, key=lambda e: (-e[1], len(e[0]), e[0])) for wz, lst in zebrane.items()}
     rozmiary = {wz: len(_json({wz: lst}).encode("utf-8")) for wz, lst in listy.items()}
     manifest = {"wersja": date.today().isoformat()}
