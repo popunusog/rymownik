@@ -1,0 +1,44 @@
+words=3266731 patterns=50097 build=4.2s pickle=49.9MB load=0.84s
+
+[aouoe] matches=260 (in 50k freq list: 0) lookup=0.010ms
+all (sorted by length): abonujące, adorujące, alokujące, amonujące, anodujące, anotujące, azotujące, zaorujące, abonującej, abortujące, abrogujące, adnotujące, adoptujące, adornujące, adorującej, alokującej, amonującej, angobujące, anodującej, anonsujące, anotującej, aportujące, aprobujące, asocjujące, azotującej, balotujące, batonujące, darowujące, fasonujące, galopujące, glamourowe, kapotujące, karosujące, karotujące, każolujące, narąbujące, nawołujące, padokujące, parkourowe, parolujące, sabotujące, samouczące, zająkujące, zakopujące, zamotujące, zaorującej, zarąbujące, abortującej, abrogującej, absolwujące, absorbujące, adnotującej, adoptującej, adornującej, adsorbujące, afrontujące, angobującej, anonsującej, aportującej, aprobującej
+top by freq: 
+
+[aeo] matches=5178 (in 50k freq list: 134) lookup=0.001ms
+top by freq: dlaczego, dlatego, takiego, każdego, naszego, żadnego, daleko, samego, jakiegoś, jakiego, całego, małżeństwo, zaczęło, szaleństwo, małego
+
+[ioa] matches=1837 (in 50k freq list: 43) lookup=0.001ms
+top by freq: historia, idiota, miliona, pilnować, imiona, mikołaj, pilota, kilkoma, istota, zniszczona, ironia, idiotka, mistrzostwa, pilnował, wilkołak
+
+[uaie] matches=784 (in 50k freq list: 6) lookup=0.001ms
+top by freq: ustawiłem, ustaliłem, szukaliście, ukradliście, ustawiłeś, uraziłem
+
+2-word combos for aouoe from 50k: 148580 (time 85ms incl. 50k index build)
+  split a+ouoe: 730 x 15
+  split ao+uoe: 660 x 81
+  split aou+oe: 73 x 1090
+  split aouo+e: 8 x 575
+top30 by product freq: samobójstwo nie | samobójstwo się | samochód może | samochód dobrze | samobójstwo że | samochód mogę | samobójstwo jest | samochód proszę | samochód sobie | samochód możesz | zachowują nie | na południowej | samobójstwo mnie | samochód trochę | samochód moje | zachowują się | tak południowej | samochód boże | absolutną nie | samochód twoje | jak południowej | samochód powiedz | samobójstwo cię | samochód potem | a południowej | samochód mojej | samobójstwo wiem | samochód swoje | zachowują że | samobójstwo więc
+top30 by min freq: samochód może | samochód dobrze | samochód mogę | samochód proszę | samochód sobie | samochód możesz | samochód trochę | samochód moje | samochód boże | samochód twoje | samochód powiedz | samochód potem | samochód mojej | samochód swoje | samochód tobie | samochód ojciec | samochód problem | samochód twojej | samochód powiem | samochód dobre | samochód koniec | samochód zrobię | samochód człowiek | samochód ciągle | samochód sądzę | samochód swojej | samochód powiesz | samochód robię | samochód one | samochód mogłem
+
+spot-check:
+  biologia -> ooa
+  maria -> aa
+  nauka -> aua
+  auto -> auo
+  europa -> euoa
+  kofeina -> oeia
+  poeta -> oea
+  ziemia -> ea
+  geografia -> eoaa
+  nieuk -> eu
+  pauza -> aua
+  muzeum -> ueu
+  ideał -> iea
+  triumf -> u
+  dzień -> e
+  kiosk -> o
+  chemii -> ei
+  radio -> ao
+  Azja -> aa
+  pianino -> aio
