@@ -58,10 +58,10 @@ def test_k_shardy_sufiks(tmp_path):
 
 
 def test_pula_bez_niepewnych(tmp_path):
-    idx = zbuduj_indeks([("Maria", 0), ("kot", 0)], "pl", None, czestosci=CZ)
+    idx = zbuduj_indeks([("maria", 0), ("kot", 0)], "pl", None, czestosci=CZ)
     zapisz_pule(idx, str(tmp_path / "pula.json"))
     pula = json.loads((tmp_path / "pula.json").read_text(encoding="utf-8"))
-    assert pula["aa"] == [["Maria", 300]]
+    assert pula["aa"] == [["maria", 300]]
     assert "aia" not in pula
     assert pula["o"] == [["kot", 500]]
 
@@ -76,3 +76,12 @@ def test_cli_mini(tmp_path):
     assert any(f == "mi" for f, _ in krotkie["i"])
     k = kluczyk("oaeo", manifest["p"], "p")
     assert "Kowalskiego" in [t for t, _, _ in json.loads((tmp_path / "p" / f"{k}.json").read_text(encoding="utf-8"))["oaeo"]]
+
+
+def test_pula_tylko_male_litery_bez_nazw(tmp_path):
+    cz = {"je": 5.0, "mogę": 5.0, "kot": 5.0, "warszawa": 5.0}
+    idx = zbuduj_indeks([("JE", 0), ("Mogę", 0), ("mogę", 0), ("kot", 0), ("Warszawa", 1)], "pl", None, czestosci=cz)
+    zapisz_pule(idx, str(tmp_path / "pula.json"))
+    pula = json.loads((tmp_path / "pula.json").read_text(encoding="utf-8"))
+    wszystkie = [t for lst in pula.values() for t, _ in lst]
+    assert sorted(wszystkie) == ["kot", "mogę"]

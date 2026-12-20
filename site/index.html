@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>Rymownik — słowa po samogłoskach</title>
+  <link rel="preload" href="img/tlo.webp" as="image">
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <header class="naglowek">
+    <h1>RYMOWNIK</h1>
+    <div class="naglowek-przyciski">
+      <button id="dzwiek" class="ikona" type="button" title="Dźwięk przy 👍" aria-pressed="true">🔊</button>
+      <button id="o-programie" class="ikona" type="button" title="O programie">ⓘ</button>
+    </div>
+  </header>
+
+  <div id="baner-pamiec" class="baner" hidden>
+    Przeglądarka nie pozwala zapisywać — notatnik i oceny znikną po zamknięciu strony. Zrób „Kopię zapasową”.
+  </div>
+
+  <main class="panel">
+    <section class="wejscie">
+      <label for="pole" class="etykieta">Wpisz słowo / frazę albo same samogłoski</label>
+      <input id="pole" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="np. alokujące   albo   a o u o e" enterkeyhint="search">
+      <div class="wykryte">
+        <span class="etykieta-mala">Wykryte:</span>
+        <span id="chipy" class="chipy"></span>
+        <span class="podpowiedz">(kliknij literę, żeby zmienić; ? = dowolna)</span>
+      </div>
+      <div class="przelaczniki">
+        <label><input type="checkbox" id="opt-iy"> Luźno (i≈y)</label>
+        <label><input type="checkbox" id="opt-ou"> o≈u</label>
+        <label><input type="checkbox" id="opt-koncowka"> Tylko końcówka</label>
+        <label id="opt-en-etykieta" hidden><input type="checkbox" id="opt-en"> EN (angielska wymowa)</label>
+      </div>
+    </section>
+
+    <nav id="zakladki" class="zakladki" role="tablist"></nav>
+
+    <section class="filtry">
+      <input id="f-konczy" type="text" placeholder="Kończy się na…" autocomplete="off">
+      <input id="f-zaczyna" type="text" placeholder="Zaczyna na…" autocomplete="off">
+      <input id="f-zawiera" type="text" placeholder="Szukaj w wynikach…" autocomplete="off">
+    </section>
+
+    <section id="stan" class="stan" aria-live="polite"></section>
+    <ul id="wyniki" class="wyniki"></ul>
+    <div id="wiecej" class="wiecej"></div>
+  </main>
+
+  <section class="panel dol">
+    <div class="historia-wiersz">
+      <span class="etykieta-mala">Historia:</span>
+      <span id="historia" class="historia"></span>
+    </div>
+    <div class="przyciski">
+      <button type="button" id="eksport-notatnik">Eksport notatnika (.txt)</button>
+      <button type="button" id="eksport-oceny">Eksportuj oceny</button>
+      <button type="button" id="kopia">Kopia zapasowa</button>
+      <button type="button" id="przywroc">Przywróć</button>
+      <input type="file" id="plik-przywroc" accept=".json,application/json" hidden>
+    </div>
+    <details class="moje">
+      <summary>Moje słowa</summary>
+      <form id="moje-form" class="moje-form">
+        <input id="moje-pole" type="text" placeholder="dopisz własne słowo / slang" autocomplete="off">
+        <button type="submit">Dodaj</button>
+      </form>
+      <ul id="moje-lista" class="moje-lista"></ul>
+    </details>
+  </section>
+
+  <dialog id="dialog-o-programie">
+    <h2>O programie</h2>
+    <p>Rymownik szuka słów, kombinacji i nazw o podanej kolejności samogłosek w sylabach.
+       Program liczy samogłoski z pisowni — wyniki oznaczone „sprawdź na ucho” mogą brzmieć inaczej.</p>
+    <h3>Źródła danych</h3>
+    <ul>
+      <li>SGJP — Słownik gramatyczny języka polskiego (dane Morfeusza 2), © M. Woliński, Z. Bronk, W. Gruszczyński, W. Kieraś, Z. Saloni, D. Skowrońska, R. Wołosz — licencja BSD-2.</li>
+      <li>Słownik SJP.PL (sjp.pl) — odmiany słów, licencja CC BY 4.0.</li>
+      <li>wordfreq (R. Speer) — częstości słów, licencja CC BY-SA 4.0.</li>
+      <li>CMU Pronouncing Dictionary — wymowa angielska, licencja BSD.</li>
+      <li>Wikidata — nazwy zagraniczne, CC0.</li>
+      <li>N-gramy NKJP (IPI PAN) — frazy, licencja CC BY.</li>
+    </ul>
+    <p id="wersja-danych" class="etykieta-mala"></p>
+    <form method="dialog"><button>Zamknij</button></form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="js/ui.js"></script>
+</body>
+</html>

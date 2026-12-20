@@ -1,0 +1,178 @@
+:root {
+  --tlo: #0b0b0d;
+  --panel: rgba(10, 10, 12, 0.8);
+  --tekst: #f2f2f2;
+  --przygaszony: #b9b9c0;
+  --akcent: #f5c542;
+  --linia: rgba(255, 255, 255, 0.14);
+  --pole: rgba(255, 255, 255, 0.08);
+  --promien: 12px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { background: var(--tlo); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--tekst);
+  background: transparent;
+}
+
+/* Zdjęcie w tle: osobna warstwa fixed (background-attachment: fixed psuje się na iPhonie). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.7)),
+    url("img/tlo.webp") center / cover no-repeat;
+}
+
+button, input { font: inherit; color: inherit; }
+
+button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linia);
+  border-radius: var(--promien);
+  background: var(--pole);
+  cursor: pointer;
+}
+button:hover { border-color: var(--akcent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+
+input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--linia);
+  border-radius: var(--promien);
+  background: var(--pole);
+}
+
+.naglowek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.naglowek h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.15em; color: var(--akcent); text-shadow: 0 2px 8px #000; }
+.naglowek-przyciski { display: flex; gap: 8px; }
+.ikona { width: 44px; padding: 0; font-size: 1.2rem; }
+
+.panel {
+  max-width: 960px;
+  margin: 0 auto 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.baner {
+  max-width: 960px;
+  margin: 0 auto 12px;
+  padding: 10px 16px;
+  border-radius: var(--promien);
+  background: #5a3b00;
+}
+
+.etykieta { display: block; margin-bottom: 6px; color: var(--przygaszony); }
+.etykieta-mala { color: var(--przygaszony); font-size: 0.9rem; }
+#pole { font-size: 1.3rem; }
+
+.wykryte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.chipy { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px 0 12px;
+  border-radius: 22px;
+  background: var(--akcent);
+  color: #111;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.chip .usun { min-height: 32px; width: 32px; padding: 0; margin-left: 4px; border: 0; background: rgba(0,0,0,.15); color: #111; border-radius: 16px; }
+.chip .litera { border: 0; background: none; color: inherit; font-weight: 700; min-height: 44px; padding: 0 4px; }
+.podpowiedz { color: var(--przygaszony); font-size: 0.85rem; }
+
+.przelaczniki { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.przelaczniki label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.przelaczniki input { width: 22px; height: 22px; accent-color: var(--akcent); }
+
+.zakladki { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
+.zakladki button[aria-selected="true"] { background: var(--akcent); color: #111; border-color: var(--akcent); font-weight: 700; }
+.zakladki .licznik { opacity: 0.75; font-size: 0.85em; margin-left: 4px; }
+
+.filtry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+
+.stan { color: var(--przygaszony); min-height: 1.5em; }
+.stan button { margin-left: 8px; }
+
+.wyniki { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+.wiersz { min-width: 0; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--linia); }
+.wiersz .tekst {
+  flex: 1;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.wiersz .tekst:hover { color: var(--akcent); }
+.wiersz .male { width: 44px; padding: 0; border: 0; background: none; font-size: 1.1rem; }
+.wiersz .male.aktywny { filter: drop-shadow(0 0 4px var(--akcent)); }
+.wiersz .male:not(.aktywny) { opacity: 0.55; }
+.tag { font-size: 0.7rem; padding: 1px 6px; border-radius: 8px; background: rgba(255,255,255,.12); color: var(--przygaszony); margin-left: 6px; white-space: nowrap; }
+.tag.slang { background: #2d4a2d; color: #c8f0c8; }
+.tag.moje { background: #4a3a10; color: var(--akcent); }
+.naglowek-grupy { grid-column: 1 / -1; margin-top: 10px; color: var(--akcent); font-weight: 700; }
+
+.wiecej { height: 1px; }
+
+.dol .przyciski { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.historia-wiersz { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.historia { display: flex; flex-wrap: wrap; gap: 6px; }
+.historia button { min-height: 36px; text-transform: uppercase; letter-spacing: .05em; }
+.moje summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.moje-form { display: flex; gap: 8px; }
+.moje-lista { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.moje-lista li { display: inline-flex; align-items: center; gap: 4px; padding-left: 10px; border: 1px solid var(--linia); border-radius: 22px; }
+
+dialog { max-width: 640px; color: var(--tekst); background: #16161a; border: 1px solid var(--linia); border-radius: 16px; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--akcent);
+  color: #111;
+  font-weight: 700;
+  box-shadow: 0 4px 16px rgba(0,0,0,.5);
+}
+
+@media (max-width: 700px) {
+  .wyniki { grid-template-columns: minmax(0, 1fr); }
+  .filtry { grid-template-columns: minmax(0, 1fr); }
+  .naglowek, .panel { padding-left: 12px; padding-right: 12px; }
+  .podpowiedz { flex-basis: 100%; }
+  .panel { border-radius: 0; }
+  .naglowek h1 { font-size: 1.3rem; }
+}

@@ -125,12 +125,13 @@ def zapisz_shardy(indeks, katalog: str, limit_bajtow: int = 4_000_000) -> dict:
     return manifest
 
 
-def zapisz_pule(indeks, sciezka: str, n: int = 60000, bez_flag: int = 4 | 8 | 16 | 32) -> None:
+def zapisz_pule(indeks, sciezka: str, n: int = 60000, bez_flag: int = 1 | 4 | 8 | 16 | 32) -> None:
+    """Pula do kombinacji: tylko zwykłe słowa pisane małymi literami (bez nazw, skrótów, wariantów)."""
     kandydaci = [
         (w, t, wz)
         for wz, kubel in indeks.items()
         for t, (w, f) in kubel.items()
-        if not f & bez_flag and w > 0
+        if not f & bez_flag and w > 0 and t == t.lower()
     ]
     kandydaci.sort(key=lambda x: (-x[0], len(x[1]), x[1]))
     pula: dict[str, list] = defaultdict(list)
