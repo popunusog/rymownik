@@ -1,0 +1,77 @@
+# Rymownik
+
+Strona do szukania słów po samogłoskach. Wpisujesz `a o u o e` (albo słowo, np. `alokujące`) i dostajesz
+wszystkie pasujące polskie słowa, kombinacje 2–3 słów i nazwy własne.
+
+**Adres:** https://popunusog.github.io/rymownik/
+
+Link z gotowym wyszukiwaniem: `https://popunusog.github.io/rymownik/?q=aouoe` (`&z=2` otwiera zakładkę „2 słowa”).
+
+## Jednorazowe ustawienie (GitHub)
+
+1. Wejdź na https://github.com/popunusog/rymownik → **Settings** → **Pages**.
+2. W polu **Source** wybierz **GitHub Actions**.
+3. Na swoim koncie włącz logowanie dwuetapowe: avatar → **Settings** → **Password and authentication** → **Two-factor authentication**.
+
+Od tej pory każdy `git push` na gałąź `main` sam przebudowuje stronę (ok. 10 minut).
+Postęp i ewentualne błędy widać w zakładce **Actions** repozytorium. Zielony ptaszek = strona zaktualizowana.
+
+## Jak poprawić źle policzone słowo
+
+Plik `zrodla/wyjatki.txt`. Na górze pliku jest opis formatu, np.:
+
+```
+biologia = i o o a        ← całe słowo
+bio* = i o                ← przedrostek
+Maria = a a | a i a       ← kilka wariantów
+```
+
+Zapisz, zrób commit i push — po przebudowie strona liczy już po nowemu.
+
+## Slang
+
+Plik `zrodla/slang.txt` — jedno słowo (forma) w linii. Na stronie dostaje znaczek „slang”.
+
+Kumpel może też dopisywać własne słowa bezpośrednio na stronie (panel „Moje słowa” na dole) —
+działają od razu, ale tylko w jego przeglądarce.
+
+## Oceny kumpla (👍 / 👎)
+
+1. Kumpel klika na stronie **Eksportuj oceny** i wysyła Ci plik `oceny-RRRR-MM-DD.json`.
+2. Wrzuć go do folderu `zrodla/oceny/`, commit, push.
+3. Po przebudowie 👎 spycha słowo w dół (dwa 👎 ukrywają je całkiem), 👍 je podbija — dla wszystkich.
+
+## Kopia zapasowa
+
+Notatnik, historia, oceny i „Moje słowa” są zapisane w przeglądarce. Przycisk **Kopia zapasowa**
+pobiera je do pliku, **Przywróć** wczytuje (np. na innym komputerze albo telefonie).
+
+## Dla programisty
+
+```
+python -m venv .venv
+.venv/Scripts/pip install -r budowa/requirements.txt
+.venv/Scripts/python -m pytest -q            # testy Pythona
+npm test                                      # testy JS (Node 24)
+.venv/Scripts/python -X utf8 -m budowa.zbuduj --wyjscie site/dane    # pełne dane (~5 min, ~280 MB)
+.venv/Scripts/python -m http.server 8000 -d site                     # podgląd: http://localhost:8000
+```
+
+- `budowa/` — skrypty budujące dane (Python), uruchamiane w GitHub Actions.
+- `site/` — strona (HTML + JS bez frameworka). `site/dane/` jest generowane, nie trafia do repozytorium.
+- `zrodla/` — małe pliki edytowane ręcznie (wyjątki, slang, krótkie słowa, oceny).
+- Projekt: `docs/2026-12-20-rymownik-design.md`, plan: `docs/superpowers/plans/2026-12-20-rymownik.md`.
+
+### Ranking
+
+- Wynik słowa = częstość Zipfa z `wordfreq` × 100 (0–800). Słowa nieznane mają 0 i są na końcu, ale nie znikają.
+- Wariant niepewny (np. „Maria” czytana jako ma-ri-ja): −100.
+- Kombinacje: najsłabsze słowo w kombinacji − 150 za każde dodatkowe słowo (+300 jeśli to prawdziwa fraza);
+  każde słowo najwyżej 2 razy na liście; z puli 60 000 najczęstszych zwykłych słów (bez nazw własnych i skrótów).
+
+### Źródła danych i licencje
+
+- SGJP (dane Morfeusza 2) — BSD-2, © M. Woliński i in.
+- Słownik SJP.PL — CC BY 4.0, https://sjp.pl
+- wordfreq — CC BY-SA 4.0
+- CMUdict — BSD; Wikidata — CC0; n-gramy NKJP — CC BY (etap 2)
