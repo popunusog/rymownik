@@ -31,6 +31,19 @@ Zapisz, zrób commit i push — po przebudowie strona liczy już po nowemu.
 ## Slang
 
 Plik `zrodla/slang.txt` — jedno słowo (forma) w linii. Na stronie dostaje znaczek „slang”.
+Do tego `zrodla/slang_miejski.txt` — ok. 25 tys. haseł z miejski.pl (same hasła, bez definicji;
+odświeżenie: `python -X utf8 -m budowa.slang`, ok. 25 min). Są tam też wulgaryzmy — świadomie zostawione.
+
+## Słowa z rapu (🎤)
+
+Słowa i frazy, które padają w tekstach polskich raperów, są wyżej w wynikach, mają podpis
+„🎤 Raper – Utwór” i osobną zakładkę „Z rapu”.
+
+- Lista raperów: `zrodla/raperzy.txt` (nazwa z adresu tekstowo.pl, np. `tekstowo.pl/pezet` → `pezet`).
+- Odświeżenie po dopisaniu raperów: `python -X utf8 -m budowa.rap` (1 zapytanie/s, ok. 2–3 h przy 100 raperach;
+  pobrane strony leżą w `budowa/cache/rap` i nie są pobierane drugi raz), potem commit `zrodla/rap.tsv.gz` i push.
+- **Teksty piosenek nie trafiają do repozytorium ani na stronę** — tylko słowo/fraza, liczba użyć i podpis.
+  Frazy 2–3-wyrazowe tylko, jeśli padły w co najmniej 2 różnych utworach.
 
 Kumpel może też dopisywać własne słowa bezpośrednio na stronie (panel „Moje słowa” na dole) —
 działają od razu, ale tylko w jego przeglądarce.
@@ -53,7 +66,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r budowa/requirements.txt
 .venv/Scripts/python -m pytest -q            # testy Pythona
 npm test                                      # testy JS (Node 24)
-.venv/Scripts/python -X utf8 -m budowa.zbuduj --wyjscie site/dane    # pełne dane (~5 min, ~280 MB)
+.venv/Scripts/python -X utf8 -m budowa.zbuduj --wyjscie site/dane    # pełne dane (~10 min, ~500 MB)
 .venv/Scripts/python -m http.server 8000 -d site                     # podgląd: http://localhost:8000
 ```
 
@@ -66,6 +79,8 @@ npm test                                      # testy JS (Node 24)
 
 - Wynik słowa = częstość Zipfa z `wordfreq` × 100 (0–800). Słowa nieznane mają 0 i są na końcu, ale nie znikają.
 - Wariant niepewny (np. „Maria” czytana jako ma-ri-ja): −100.
+- Użyte w rapie: +150 do +400 (im częściej, tym więcej).
+- Oceny kumpla: 👍 +200 za każdy, jeden 👎 −1000, dwa 👎 — ukryte.
 - Kombinacje: najsłabsze słowo w kombinacji − 150 za każde dodatkowe słowo (+300 jeśli to prawdziwa fraza);
   każde słowo najwyżej 2 razy na liście; z puli 60 000 najczęstszych zwykłych słów (bez nazw własnych i skrótów).
 
@@ -74,4 +89,6 @@ npm test                                      # testy JS (Node 24)
 - SGJP (dane Morfeusza 2) — BSD-2, © M. Woliński i in.
 - Słownik SJP.PL — CC BY 4.0, https://sjp.pl
 - wordfreq — CC BY-SA 4.0
-- CMUdict — BSD; Wikidata — CC0; n-gramy NKJP — CC BY (etap 2)
+- CMUdict — BSD; Wikidata — CC0; n-gramy NKJP (IPI PAN) — CC BY
+- miejski.pl — same hasła slangu (serwis nie podaje licencji)
+- tekstowo.pl — tylko statystyka słów z tekstów rapu (bez tekstów), użytek niezarobkowy
