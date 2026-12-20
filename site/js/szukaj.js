@@ -3,7 +3,7 @@
 import { samogloski, parsujWyjatki } from "./samogloski.js";
 import { samogloskiEn } from "./angielski.js";
 
-export const FLAGI = { NAZWA_PL: 1, SLANG: 2, NIEPEWNE: 4, ZAGR: 8, EN: 16, FRAZA: 32, MOJE: 64 };
+export const FLAGI = { NAZWA_PL: 1, SLANG: 2, NIEPEWNE: 4, ZAGR: 8, EN: 16, FRAZA: 32, MOJE: 64, RAP: 128 };
 export const BLAD_BRAK_SAMOGLOSEK = "Nie znaleziono samogłosek";
 export const BLAD_SIECI = "Nie udało się pobrać danych — spróbuj ponownie";
 export const BLAD_KONCOWKA = "Przy „Rym tylko na końcu” wpisz co najmniej 2 samogłoski (bez „?”) — inaczej to pół słownika";
@@ -58,7 +58,7 @@ function zakladkaDla(flagi) {
 }
 
 function pusteZakladki() {
-  return { "1": [], pl: [], zagr: [], en: [], frazy: [] };
+  return { "1": [], pl: [], zagr: [], en: [], frazy: [], rap: [] };
 }
 
 async function wyjatki(magazyn) {
@@ -152,17 +152,20 @@ export async function szukaj(wejscie, opcje, magazyn, oceny = { globalne: {}, lo
 
   const globalne = oceny.globalne || {};
   const lokalne = oceny.lokalne || {};
-  const najlepsze = { "1": new Map(), pl: new Map(), zagr: new Map(), en: new Map(), frazy: new Map() };
+  const najlepsze = { "1": new Map(), pl: new Map(), zagr: new Map(), en: new Map(), frazy: new Map(), rap: new Map() };
   for (const [wz, pozycje] of pary) {
-    for (const [tekst, wyn, flagi] of pozycje) {
+    for (const [tekst, wyn, flagi, podpisRap] of pozycje) {
       const klucz = tekst.toLowerCase();
       const g = globalne[klucz];
       const l = lokalne[klucz];
       if (g === null || l === null) continue;
       const punkty = wyn + (g ?? 0) + (l ?? 0);
-      const mapa = najlepsze[zakladkaDla(flagi)];
-      const stare = mapa.get(tekst);
-      if (!stare || punkty > stare.wynik) mapa.set(tekst, { tekst, wynik: punkty, flagi, wzorzec: wz });
+      const poz = { tekst, wynik: punkty, flagi, wzorzec: wz, rap: podpisRap ?? null };
+      for (const nazwa of flagi & FLAGI.RAP ? [zakladkaDla(flagi), "rap"] : [zakladkaDla(flagi)]) {
+        const mapa = najlepsze[nazwa];
+        const stare = mapa.get(tekst);
+        if (!stare || punkty > stare.wynik) mapa.set(tekst, poz);
+      }
     }
   }
   for (const [nazwa, mapa] of Object.entries(najlepsze)) {
