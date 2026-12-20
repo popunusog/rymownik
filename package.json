@@ -1,0 +1,8 @@
+{
+  "name": "rymownik",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"testy/js/*.test.mjs\""
+  }
+}
