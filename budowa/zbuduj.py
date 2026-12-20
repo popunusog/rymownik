@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import angielski, zrodla
+from . import angielski, wikidata, zrodla
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
 
@@ -53,7 +53,11 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     )
     print(f"angielski: {len(wpisy_en)} słów", flush=True)
 
-    manifest = zapisz_shardy([indeks, indeks_en], str(out))
+    nazwy = FIX / "nazwy_mini.tsv" if mini else ZRODLA / "nazwy_zagraniczne.tsv"
+    indeks_zagr = wikidata.indeks_zagraniczny(wikidata.wpisy_zagraniczne(str(nazwy), cmu, respell))
+    print(f"nazwy zagraniczne: {sum(len(k) for k in indeks_zagr.values())} wpisów", flush=True)
+
+    manifest = zapisz_shardy([indeks, indeks_en, indeks_zagr], str(out))
     manifest["en"] = True
     zapisz_pule(indeks, str(out / "pula.json"))
     zapisz_pule(indeks_en, str(out / "pula_en.json"), n=8000, bez_flag=4 | 32)

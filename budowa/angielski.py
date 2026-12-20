@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import itertools
 import re
+import unicodedata
 from typing import Iterator
 
 from .samogloski import parsuj_wyjatki, samogloski
@@ -63,7 +64,7 @@ def warianty_slowa(slowo: str, cmu, respell) -> tuple[list[str], bool]:
 def samogloski_en(tekst: str, cmu, respell) -> list[str]:
     wynik = [""]
     for tok in re.split(r"[\s\-]+", tekst):
-        tok = re.sub(r"[^A-Za-z']", "", tok)
+        tok = re.sub(r"[^A-Za-z']", "", unicodedata.normalize("NFKD", tok))
         if not tok:
             continue
         warianty = [w for w in warianty_slowa(tok, cmu, respell)[0] if w]

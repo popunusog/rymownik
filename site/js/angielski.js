@@ -9,7 +9,7 @@ export function samogloskiEn(tekst, slownik, wyjatki) {
   let wynik = [""];
   let niepewne = false;
   for (const surowy of tekst.split(/[\s\-]+/)) {
-    const tok = surowy.replace(/[^A-Za-z']/g, "").toLowerCase();
+    const tok = surowy.normalize("NFKD").replace(/[^A-Za-z']/g, "").toLowerCase();
     if (!tok) continue;
     let warianty = slownik[tok];
     if (!warianty) {
