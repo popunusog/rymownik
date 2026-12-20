@@ -69,3 +69,9 @@ test("12 samogłosek liczy się szybko i nie wiesza", () => {
 test("brak pasujących słów daje pustą listę", () => {
   assert.deepEqual(kombinacje("yyyy", pula, krotkie, { slow: 2 }), []);
 });
+
+test("to samo słowo nie powtarza się w jednej kombinacji", () => {
+  const w = kombinacje("ooo", { oo: [["słowo", 500]] }, { o: [["to", 760], ["co", 740], ["do", 730]] }, { slow: 3, maxPowtorzen: 99 });
+  assert.ok(w.length > 0);
+  assert.ok(w.every((k) => new Set(k.tekst.split(" ")).size === k.tekst.split(" ").length), JSON.stringify(w));
+});

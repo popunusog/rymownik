@@ -38,6 +38,7 @@ export function kombinacje(wzorzec, pula, krotkie, opcje = {}) {
         return;
       }
       for (const [s, w] of listy[nr]) {
+        if (slowa.includes(s)) continue;
         slowa.push(s);
         wybor(nr + 1, slowa, Math.min(minimum, w));
         slowa.pop();
