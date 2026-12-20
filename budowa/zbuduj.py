@@ -10,7 +10,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import angielski, frazy, wikidata, zrodla
+from . import angielski, frazy, oceny, wikidata, zrodla
 from .indeks import indeks_z_wynikami
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
@@ -22,6 +22,12 @@ FIX = KORZEN / "testy" / "fixtures"
 
 def _zapisz_json(sciezka: Path, obj) -> None:
     sciezka.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def _slang_miejski(mini: bool):
+    plik = FIX / "slang_miejski_mini.txt" if mini else ZRODLA / "slang_miejski.txt"
+    if plik.exists():
+        yield from zrodla.wpisy_listy(str(plik), zrodla.FLAGA_SLANG)
 
 
 def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
@@ -39,6 +45,7 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
         zrodla.wpisy_sgjp(sgjp),
         zrodla.wpisy_odm(odm),
         zrodla.wpisy_listy(str(ZRODLA / "slang.txt"), zrodla.FLAGA_SLANG),
+        _slang_miejski(mini),
         zrodla.wpisy_listy(str(ZRODLA / "krotkie.txt"), 0),
     )
     indeks = zbuduj_indeks(wpisy, "pl", wyjatki, czestosci=czestosci)
@@ -82,6 +89,9 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
         lst.sort(key=lambda x: (-x[1], x[0]))
     _zapisz_json(out / "krotkie.json", krotkie)
 
+    pliki_ocen = sorted(str(p) for p in (ZRODLA / "oceny").glob("*.json"))
+    _zapisz_json(out / "oceny.json", oceny.agreguj(pliki_ocen))
+    print(f"oceny: {len(pliki_ocen)} plików", flush=True)
     shutil.copyfile(ZRODLA / "wyjatki.txt", out / "wyjatki.txt")
     _zapisz_json(out / "manifest.json", manifest)
     print(f"gotowe: {time.time() - t0:.0f} s", flush=True)
