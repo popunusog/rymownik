@@ -31,7 +31,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: budowa/cache
-          key: zrodla-${{ hashFiles('budowa/zrodla.py') }}
+          key: zrodla-${{ github.run_id }}
+          restore-keys: zrodla-
 
       - run: pip install -r budowa/requirements.txt
 

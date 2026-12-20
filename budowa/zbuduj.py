@@ -39,7 +39,12 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     if mini:
         sgjp, odm = str(FIX / "sgjp_mini.tab"), str(FIX / "odm_mini.txt")
     else:
-        sgjp, odm = zrodla.pobierz(zrodla.SGJP_URL, cache), zrodla.pobierz(zrodla.ODM_URL, cache)
+        url_sgjp, url_odm = zrodla.aktualne_url()
+        print(f"słowniki: {url_sgjp} , {url_odm}", flush=True)
+        sgjp, odm = zrodla.pobierz(url_sgjp, cache), zrodla.pobierz(url_odm, cache)
+        for stary in Path(cache).iterdir():  # starsze wydania nie zapychają pamięci Actions
+            if stary.is_file() and str(stary) not in (sgjp, odm):
+                stary.unlink()
     czestosci = czestosci_wordfreq("pl")
     wpisy = itertools.chain(
         zrodla.wpisy_sgjp(sgjp),

@@ -91,3 +91,17 @@ test("zepsuty localStorage: działa w pamięci, dziala === false", () => {
   brak.dodajHistorie("a");
   assert.equal(brak.dziala, false);
 });
+
+test("localStorage, którego samo odczytanie rzuca wyjątek (zablokowane dane stron)", () => {
+  const opis = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("SecurityError"); } });
+  try {
+    const p = utworzPamiec();
+    p.dodajDoNotatnika("ioo", "nikogo");
+    assert.deepEqual(p.notatnik(), { ioo: ["nikogo"] });
+    assert.equal(p.dziala, false);
+  } finally {
+    if (opis) Object.defineProperty(globalThis, "localStorage", opis);
+    else delete globalThis.localStorage;
+  }
+});

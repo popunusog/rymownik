@@ -13,7 +13,15 @@ function dzis() {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function utworzPamiec(storage = globalThis.localStorage) {
+function domyslnyStorage() {
+  try {
+    return globalThis.localStorage ?? null; // samo odczytanie rzuca SecurityError przy zablokowanych danych stron
+  } catch {
+    return null;
+  }
+}
+
+export function utworzPamiec(storage = domyslnyStorage()) {
   let dziala = !!storage;
   let stan = pustyStan();
   if (storage) {

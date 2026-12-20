@@ -6,6 +6,7 @@ import { samogloskiEn } from "./angielski.js";
 export const FLAGI = { NAZWA_PL: 1, SLANG: 2, NIEPEWNE: 4, ZAGR: 8, EN: 16, FRAZA: 32, MOJE: 64 };
 export const BLAD_BRAK_SAMOGLOSEK = "Nie znaleziono samogłosek";
 export const BLAD_SIECI = "Nie udało się pobrać danych — spróbuj ponownie";
+export const BLAD_KONCOWKA = "Tryb „Tylko końcówka” potrzebuje co najmniej 2 samogłosek (bez „?”) — inaczej to pół słownika";
 const SAMOGLOSKI = ["a", "e", "i", "o", "u", "y"];
 const MAPA = { "ą": "o", "ę": "e", "ó": "u" };
 const LIMIT_WZORCOW = 256;
@@ -25,15 +26,17 @@ export function rozwin(wzorzec, { iy = false, ou = false } = {}) {
     return [c];
   });
   let wynik = [""];
+  let obciete = false;
   for (const o of opcje) {
     const nowy = [];
     for (const a of wynik) for (const b of o) nowy.push(a + b);
     wynik = nowy;
     if (wynik.length > LIMIT_WZORCOW) {
-      console.warn(`Za dużo wariantów wzorca ${wzorzec} — obcinam do ${LIMIT_WZORCOW}`);
       wynik = wynik.slice(0, LIMIT_WZORCOW);
+      obciete = true;
     }
   }
+  Object.defineProperty(wynik, "obciete", { value: obciete }); // niewyliczalne — tablica dalej porównuje się jak zwykła
   return wynik;
 }
 
@@ -102,7 +105,7 @@ async function zbierz(wzorce, koncowka, magazyn) {
 }
 
 export async function szukaj(wejscie, opcje, magazyn, oceny = { globalne: {}, lokalne: {} }, mojeSlowa = []) {
-  const wynik = { wzorce: [], wykryte: null, blad: null, zakladki: pusteZakladki() };
+  const wynik = { wzorce: [], wykryte: null, blad: null, obciete: false, zakladki: pusteZakladki() };
   let wyj;
   try {
     wyj = await wyjatki(magazyn);
@@ -126,7 +129,12 @@ export async function szukaj(wejscie, opcje, magazyn, oceny = { globalne: {}, lo
     return wynik;
   }
   wynik.wykryte = wykryte;
+  if (opcje.koncowka && wykryte.replace(/\?/g, "").length < 2) {
+    wynik.blad = BLAD_KONCOWKA;
+    return wynik;
+  }
   wynik.wzorce = rozwin(wykryte, opcje);
+  wynik.obciete = wynik.wzorce.obciete;
 
   let pary;
   try {

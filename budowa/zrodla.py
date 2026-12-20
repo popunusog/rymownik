@@ -22,6 +22,36 @@ def poprawna_forma(forma: str) -> bool:
     return bool(_DOZWOLONE.match(forma))
 
 
+SGJP_LISTA = "https://download.sgjp.pl/morfeusz/"
+ODM_LISTA = "https://sjp.pl/sl/odmiany/"
+
+
+def _html(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": "rymownik-build"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def wybierz_najnowszy(html: str, wzorzec: str) -> str | None:
+    daty = re.findall(wzorzec, html)
+    return max(daty) if daty else None
+
+
+def aktualne_url(pobierz_html=_html) -> tuple[str, str]:
+    """Najnowsze wydania słowników (stare pliki znikają z serwerów); przy błędzie — przypięte stałe."""
+    try:
+        d = wybierz_najnowszy(pobierz_html(SGJP_LISTA), r'href="(\d{8})/?"')
+        sgjp = f"{SGJP_LISTA}{d}/sgjp-{d}.tab.gz" if d else SGJP_URL
+    except Exception:  # noqa: BLE001
+        sgjp = SGJP_URL
+    try:
+        d = wybierz_najnowszy(pobierz_html(ODM_LISTA), r"sjp-odm-(\d{8})\.zip")
+        odm = f"{ODM_LISTA}sjp-odm-{d}.zip" if d else ODM_URL
+    except Exception:  # noqa: BLE001
+        odm = ODM_URL
+    return sgjp, odm
+
+
 def pobierz(url: str, cache_dir: str) -> str:
     os.makedirs(cache_dir, exist_ok=True)
     sciezka = os.path.join(cache_dir, url.rsplit("/", 1)[-1])

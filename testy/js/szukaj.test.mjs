@@ -56,7 +56,7 @@ test("nazwy własne trafiają do zakładki pl, nie do 1", async () => {
 });
 
 test("końcówka: ten sam tekst z dwóch wzorców pojawia się raz", async () => {
-  const w = await szukaj("a", { ...OPCJE, koncowka: true }, magazyn(), BEZ_OCEN, []);
+  const w = await szukaj("ia", { ...OPCJE, iy: true, koncowka: true }, magazyn(), BEZ_OCEN, []);
   assert.equal(w.zakladki.pl.filter((p) => p.tekst === "Maria").length, 1);
   const e = await szukaj("ei", { ...OPCJE, koncowka: true }, magazyn(), BEZ_OCEN, []);
   assert.ok(e.zakladki["1"].some((p) => p.tekst === "odpowiedzi"));
@@ -113,4 +113,29 @@ test("EN: angielskie słowa trafiają do zakładki en", async () => {
   const w = await szukaj("a i", OPCJE, magazyn(), BEZ_OCEN, []);
   assert.ok(w.zakladki.en.some((p) => p.tekst === "money"));
   assert.ok(!w.zakladki["1"].some((p) => p.tekst === "money"));
+});
+
+test("tryb końcówki z 1 samogłoską: komunikat zamiast ściągania połowy bazy", async () => {
+  const licznik = { n: 0 };
+  const m = utworzMagazyn(falszywyFetch(undefined, licznik), "dane/");
+  for (const wz of ["a", "?", "a?"]) {
+    const w = await szukaj(wz, { ...OPCJE, koncowka: true }, m, BEZ_OCEN, []);
+    assert.match(w.blad ?? "", /co najmniej 2 samogłosek/);
+  }
+  const w = await szukaj("o e", { ...OPCJE, koncowka: true }, m, BEZ_OCEN, []);
+  assert.equal(w.blad, null);
+});
+
+test("za dużo jokerów: wynik oznaczony jako niepełny", async () => {
+  assert.equal((await szukaj("????", OPCJE, magazyn(), BEZ_OCEN, [])).obciete, true);
+  assert.equal((await szukaj("a o e", OPCJE, magazyn(), BEZ_OCEN, [])).obciete, false);
+});
+
+test("zawieszone połączenie: po limicie czasu błąd sieci i ponowna próba idzie do sieci", async () => {
+  let n = 0;
+  const wiszacy = () => { n++; return new Promise(() => {}); };
+  const m = utworzMagazyn(wiszacy, "dane/", 30);
+  await assert.rejects(m.manifest());
+  await assert.rejects(m.manifest());
+  assert.equal(n, 2);
 });

@@ -289,6 +289,7 @@ function rysujStan(tekst) {
     return;
   }
   el.textContent = stan.lista.length ? `${stan.lista.length} wyników · wzorzec ${w.wykryte.toUpperCase()}` : "Brak wyników";
+  if (w.obciete) el.textContent += " · za dużo „?” — pokazuję tylko część, zamień kilka jokerów na samogłoski";
 }
 
 // ---------- historia, moje słowa ----------
