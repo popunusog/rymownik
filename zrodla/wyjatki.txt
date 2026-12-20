@@ -1,0 +1,19 @@
+# Wyjątki wymowy — słowa, które program źle liczy z reguł.
+#
+# Format:   słowo = samogłoski
+#   biologia = i o o a        → całe słowo
+#   bio* = i o                → przedrostek: "bio" daje "i o", reszta słowa liczona normalnie
+#   Maria = a a | a i a       → kilka wariantów oddzielonych "|"
+#
+# Samogłoski pisz ze spacjami, tylko: a e i o u y.
+# Wygrywa najdłuższy pasujący wpis; wpis całego słowa wygrywa z przedrostkiem.
+# Linie zaczynające się od # są komentarzami.
+
+bio* = i o
+biodr* = o
+tri* = i
+klient* = i e
+neu* = e
+pseu* = e
+reu* = e
+feud* = e

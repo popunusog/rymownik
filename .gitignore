@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
-build/cache/
 .venv/
+.superpowers/
+site/dane/
+budowa/cache/
