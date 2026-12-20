@@ -9,7 +9,28 @@
 # Wygrywa najdłuższy pasujący wpis; wpis całego słowa wygrywa z przedrostkiem.
 # Linie zaczynające się od # są komentarzami.
 
-bio* = i o
+# bio- jako 'bi-o' tylko w zapożyczeniach (biorąc, biodro czytamy 'bjo')
+biolog* = i o o
+biograf* = i o a
+biochem* = i o e
+biotech* = i o e
+biofiz* = i o i
+bioenerg* = i o e e
+biomas* = i o a
+biopsj* = i o
+biosfer* = i o e
+biotop* = i o o
+biodegrad* = i o e a
+bioinform* = i o i o
+biomed* = i o e
+biometr* = i o e
+bioniczn* = i o i
+biorytm* = i o y
+biostat* = i o a
+biowęgl* = i o e
+bioetan* = i o e a
+bioetyk* = i o e y
+biogaz* = i o a
 biodr* = o
 tri* = i
 klient* = i e

@@ -1,0 +1,73 @@
+"""Budowanie danych strony: python -m budowa.zbuduj --wyjscie site/dane [--mini]"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import os
+import shutil
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from . import zrodla
+from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
+from .samogloski import samogloski, wczytaj_wyjatki
+
+KORZEN = Path(__file__).resolve().parent.parent
+ZRODLA = KORZEN / "zrodla"
+FIX = KORZEN / "testy" / "fixtures"
+
+
+def _zapisz_json(sciezka: Path, obj) -> None:
+    sciezka.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
+    t0 = time.time()
+    out = Path(wyjscie)
+    out.mkdir(parents=True, exist_ok=True)
+    wyjatki = wczytaj_wyjatki(str(ZRODLA / "wyjatki.txt"))
+    cache = cache or str(KORZEN / "budowa" / "cache")
+    if mini:
+        sgjp, odm = str(FIX / "sgjp_mini.tab"), str(FIX / "odm_mini.txt")
+    else:
+        sgjp, odm = zrodla.pobierz(zrodla.SGJP_URL, cache), zrodla.pobierz(zrodla.ODM_URL, cache)
+    czestosci = czestosci_wordfreq("pl")
+    wpisy = itertools.chain(
+        zrodla.wpisy_sgjp(sgjp),
+        zrodla.wpisy_odm(odm),
+        zrodla.wpisy_listy(str(ZRODLA / "slang.txt"), zrodla.FLAGA_SLANG),
+        zrodla.wpisy_listy(str(ZRODLA / "krotkie.txt"), 0),
+    )
+    indeks = zbuduj_indeks(wpisy, "pl", wyjatki, czestosci=czestosci)
+    print(f"indeks: {len(indeks)} wzorców, {time.time() - t0:.0f} s", flush=True)
+
+    manifest = zapisz_shardy(indeks, str(out))
+    zapisz_pule(indeks, str(out / "pula.json"))
+
+    krotkie: dict[str, list] = defaultdict(list)
+    for forma, _ in zrodla.wpisy_listy(str(ZRODLA / "krotkie.txt"), 0):
+        for wz in samogloski(forma, wyjatki)[:1]:
+            krotkie[wz].append([forma, wynik_zipf(czestosci.get(forma.lower(), 0.0))])
+    for lst in krotkie.values():
+        lst.sort(key=lambda x: (-x[1], x[0]))
+    _zapisz_json(out / "krotkie.json", krotkie)
+
+    shutil.copyfile(ZRODLA / "wyjatki.txt", out / "wyjatki.txt")
+    _zapisz_json(out / "manifest.json", manifest)
+    print(f"gotowe: {time.time() - t0:.0f} s", flush=True)
+    return manifest
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--wyjscie", required=True)
+    ap.add_argument("--mini", action="store_true")
+    ap.add_argument("--cache")
+    a = ap.parse_args()
+    zbuduj(a.wyjscie, mini=a.mini, cache=a.cache)
+
+
+if __name__ == "__main__":
+    main()
