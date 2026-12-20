@@ -120,7 +120,7 @@ test("tryb końcówki z 1 samogłoską: komunikat zamiast ściągania połowy ba
   const m = utworzMagazyn(falszywyFetch(undefined, licznik), "dane/");
   for (const wz of ["a", "?", "a?"]) {
     const w = await szukaj(wz, { ...OPCJE, koncowka: true }, m, BEZ_OCEN, []);
-    assert.match(w.blad ?? "", /co najmniej 2 samogłosek/);
+    assert.match(w.blad ?? "", /co najmniej 2 samogłosk/);
   }
   const w = await szukaj("o e", { ...OPCJE, koncowka: true }, m, BEZ_OCEN, []);
   assert.equal(w.blad, null);
