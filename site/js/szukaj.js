@@ -6,7 +6,7 @@ import { samogloskiEn } from "./angielski.js";
 export const FLAGI = { NAZWA_PL: 1, SLANG: 2, NIEPEWNE: 4, ZAGR: 8, EN: 16, FRAZA: 32, MOJE: 64 };
 export const BLAD_BRAK_SAMOGLOSEK = "Nie znaleziono samogłosek";
 export const BLAD_SIECI = "Nie udało się pobrać danych — spróbuj ponownie";
-export const BLAD_KONCOWKA = "Tryb „Tylko końcówka” potrzebuje co najmniej 2 samogłosek (bez „?”) — inaczej to pół słownika";
+export const BLAD_KONCOWKA = "Przy „Rym tylko na końcu” wpisz co najmniej 2 samogłoski (bez „?”) — inaczej to pół słownika";
 const SAMOGLOSKI = ["a", "e", "i", "o", "u", "y"];
 const MAPA = { "ą": "o", "ę": "e", "ó": "u" };
 const LIMIT_WZORCOW = 256;

@@ -24,29 +24,34 @@
 
   <main class="panel">
     <section class="wejscie">
-      <label for="pole" class="etykieta">Wpisz słowo / frazę albo same samogłoski</label>
+      <p class="jak">Wpisz słowo, które ma się rymować — albo same samogłoski. Dostaniesz słowa z tymi samymi samogłoskami po kolei.</p>
       <input id="pole" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="np. alokujące   albo   a o u o e" enterkeyhint="search">
+             placeholder="np. alokujące   albo   a o u o e" enterkeyhint="search" aria-label="Słowo albo samogłoski">
       <div class="wykryte">
-        <span class="etykieta-mala">Wykryte:</span>
+        <span class="etykieta-mala">Szukam samogłosek:</span>
         <span id="chipy" class="chipy"></span>
-        <span class="podpowiedz">(kliknij literę, żeby zmienić; ? = dowolna)</span>
       </div>
-      <div class="przelaczniki">
-        <label><input type="checkbox" id="opt-iy"> Luźno (i≈y)</label>
-        <label><input type="checkbox" id="opt-ou"> o≈u</label>
-        <label><input type="checkbox" id="opt-koncowka"> Tylko końcówka</label>
-        <label id="opt-en-etykieta" hidden><input type="checkbox" id="opt-en"> EN (angielska wymowa)</label>
-      </div>
+      <p class="podpowiedz">Kliknij literę, żeby ją zmienić (? = dowolna). × usuwa literę.</p>
+
+      <details class="opcje">
+        <summary>⚙ Więcej opcji</summary>
+        <div class="przelaczniki">
+          <label><input type="checkbox" id="opt-iy"> <span><b>„i” i „y” to to samo</b><small>np. do „bity” pasuje też „biti”</small></span></label>
+          <label><input type="checkbox" id="opt-ou"> <span><b>„o” i „u” to to samo</b><small>np. do „ogon” pasuje też „ogun”</small></span></label>
+          <label><input type="checkbox" id="opt-koncowka"> <span><b>Rym tylko na końcu</b><small>słowo może być dłuższe, liczy się tylko koniec</small></span></label>
+          <label id="opt-en-etykieta" hidden><input type="checkbox" id="opt-en"> <span><b>Wpisane słowo czytaj po angielsku</b><small>np. „money” → a-i, „I know you” → a-o-u</small></span></label>
+        </div>
+        <p class="etykieta-mala">Zawęź wyniki:</p>
+        <div class="filtry">
+          <input id="f-konczy" type="text" placeholder="kończy się na… (np. ące)" autocomplete="off">
+          <input id="f-zaczyna" type="text" placeholder="zaczyna się od… (np. po)" autocomplete="off">
+          <input id="f-zawiera" type="text" placeholder="zawiera… (np. kot)" autocomplete="off">
+        </div>
+      </details>
     </section>
 
     <nav id="zakladki" class="zakladki" role="tablist"></nav>
-
-    <section class="filtry">
-      <input id="f-konczy" type="text" placeholder="Kończy się na…" autocomplete="off">
-      <input id="f-zaczyna" type="text" placeholder="Zaczyna na…" autocomplete="off">
-      <input id="f-zawiera" type="text" placeholder="Szukaj w wynikach…" autocomplete="off">
-    </section>
+    <p class="legenda">☆ zapisz do notatnika · 👍 dobre (idzie wyżej) · 👎 słabe (znika) · kliknij słowo, żeby skopiować</p>
 
     <section id="stan" class="stan" aria-live="polite"></section>
     <ul id="wyniki" class="wyniki"></ul>
@@ -55,18 +60,21 @@
 
   <section class="panel dol">
     <div class="historia-wiersz">
-      <span class="etykieta-mala">Historia:</span>
+      <span class="etykieta-mala">Ostatnio szukane:</span>
       <span id="historia" class="historia"></span>
     </div>
+    <details class="opcje">
+    <summary>💾 Zapisywanie i kopie</summary>
     <div class="przyciski">
-      <button type="button" id="eksport-notatnik">Eksport notatnika (.txt)</button>
-      <button type="button" id="eksport-oceny">Eksportuj oceny</button>
-      <button type="button" id="kopia">Kopia zapasowa</button>
-      <button type="button" id="przywroc">Przywróć</button>
+      <button type="button" id="eksport-notatnik" title="Plik tekstowy z zapisanymi słowami">Pobierz notatnik (.txt)</button>
+      <button type="button" id="eksport-oceny" title="Plik z 👍/👎 — wyślij Kubie, żeby poprawić wyniki dla wszystkich">Wyślij oceny Kubie (plik)</button>
+      <button type="button" id="kopia" title="Wszystko z tej przeglądarki do jednego pliku">Zrób kopię zapasową</button>
+      <button type="button" id="przywroc" title="Wczytaj wcześniej zrobioną kopię">Wczytaj kopię</button>
       <input type="file" id="plik-przywroc" accept=".json,application/json" hidden>
     </div>
+    </details>
     <details class="moje">
-      <summary>Moje słowa</summary>
+      <summary>✍ Moje słowa (dopisz własne, np. ksywki)</summary>
       <form id="moje-form" class="moje-form">
         <input id="moje-pole" type="text" placeholder="dopisz własne słowo / slang" autocomplete="off">
         <button type="submit">Dodaj</button>

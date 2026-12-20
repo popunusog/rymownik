@@ -11,7 +11,7 @@ const magazyn = utworzMagazyn();
 const pamiec = utworzPamiec();
 const ZAKLADKI = [
   ["1", "1 słowo"], ["2", "2 słowa"], ["3", "3 słowa"], ["frazy", "Frazy"],
-  ["pl", "Nazwy PL"], ["zagr", "Nazwy zagr."], ["en", "Angielskie"], ["notatnik", "★ Notatnik"],
+  ["pl", "Nazwy polskie"], ["zagr", "Nazwy zagraniczne"], ["en", "Angielskie"], ["notatnik", "★ Notatnik"],
 ];
 const UKRYWANE_GDY_PUSTE = new Set(["frazy", "zagr", "en"]);
 const PORCJA = 100;
@@ -285,7 +285,7 @@ function rysujStan(tekst) {
   }
   if (stan.zakladka === "notatnik" && !stan.lista.length) { el.textContent = "Notatnik jest pusty — dodawaj gwiazdką ☆."; return; }
   if ((stan.zakladka === "2" || stan.zakladka === "3") && opcje().koncowka) {
-    el.textContent = "Kombinacje działają tylko bez trybu „Tylko końcówka”.";
+    el.textContent = "Kombinacje 2–3 słów działają tylko bez opcji „Rym tylko na końcu”.";
     return;
   }
   el.textContent = stan.lista.length ? `${stan.lista.length} wyników · wzorzec ${w.wykryte.toUpperCase()}` : "Brak wyników";

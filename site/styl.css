@@ -108,8 +108,15 @@ input[type="text"] {
 .chip .litera { border: 0; background: none; color: inherit; font-weight: 700; min-height: 44px; padding: 0 4px; }
 .podpowiedz { color: var(--przygaszony); font-size: 0.85rem; }
 
-.przelaczniki { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.przelaczniki label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.jak { margin: 0 0 10px; font-size: 1.05rem; }
+.podpowiedz { margin: 0 0 8px; }
+.opcje { margin: 8px 0; border-top: 1px solid rgba(255,255,255,.08); padding-top: 4px; }
+.opcje > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--akcent); font-weight: 600; }
+.przelaczniki label span { display: flex; flex-direction: column; line-height: 1.25; }
+.przelaczniki small { color: var(--przygaszony); font-size: .82rem; }
+.legenda { margin: 0 0 8px; color: var(--przygaszony); font-size: .9rem; }
+.przelaczniki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; margin-bottom: 8px; }
+.przelaczniki label { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; }
 .przelaczniki input { width: 22px; height: 22px; accent-color: var(--akcent); }
 
 .zakladki { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
@@ -170,7 +177,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 
 @media (max-width: 700px) {
   .wyniki { grid-template-columns: minmax(0, 1fr); }
-  .filtry { grid-template-columns: minmax(0, 1fr); }
+  .filtry, .przelaczniki { grid-template-columns: minmax(0, 1fr); }
   .naglowek, .panel { padding-left: 12px; padding-right: 12px; }
   .podpowiedz { flex-basis: 100%; }
   .panel { border-radius: 0; }
