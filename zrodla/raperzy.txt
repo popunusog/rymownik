@@ -1,0 +1,3 @@
+# Raperzy, których słowa i frazy idą na samą górę wyników (adres na tekstowo.pl: tekstowo.pl/<nazwa>). Jedna nazwa w linii.
+quebonafide
+taco-hemingway

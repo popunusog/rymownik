@@ -139,3 +139,12 @@ test("zawieszone połączenie: po limicie czasu błąd sieci i ponowna próba id
   await assert.rejects(m.manifest());
   assert.equal(n, 2);
 });
+
+test("słowa z rapu: osobna zakładka, podpis i dalej w swojej zakładce", async () => {
+  const w = await szukaj("odpowiedzi", OPCJE, magazyn(), BEZ_OCEN, []);
+  const wRapie = w.zakladki.rap.find((p) => p.tekst === "odpowiedzi");
+  assert.ok(wRapie, "jest w zakładce rap");
+  assert.match(wRapie.rap, /Pezet/);
+  assert.ok(w.zakladki["1"].some((p) => p.tekst === "odpowiedzi" && /Pezet/.test(p.rap)));
+  assert.ok(!w.zakladki.rap.some((p) => !(p.flagi & 128)));
+});

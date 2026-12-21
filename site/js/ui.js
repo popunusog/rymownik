@@ -10,10 +10,10 @@ const $ = (id) => document.getElementById(id);
 const magazyn = utworzMagazyn();
 const pamiec = utworzPamiec();
 const ZAKLADKI = [
-  ["1", "1 słowo"], ["2", "2 słowa"], ["3", "3 słowa"], ["frazy", "Frazy"],
+  ["1", "1 słowo"], ["2", "2 słowa"], ["3", "3 słowa"], ["rap", "🎤 Quebo / Taco"], ["frazy", "Frazy"],
   ["pl", "Nazwy polskie"], ["zagr", "Nazwy zagraniczne"], ["en", "Angielskie"], ["notatnik", "★ Notatnik"],
 ];
-const UKRYWANE_GDY_PUSTE = new Set(["frazy", "zagr", "en"]);
+const UKRYWANE_GDY_PUSTE = new Set(["frazy", "zagr", "en", "rap"]);
 const PORCJA = 100;
 const SAMOGLOSKI = ["a", "e", "i", "o", "u", "y"];
 const MAKS_WZORCOW_KOMBINACJI = 16;
@@ -178,6 +178,13 @@ function wiersz(poz, wzorzec) {
     s.className = `tag ${klasa}`;
     s.textContent = nazwa;
     tekst.append(s);
+  }
+  if (poz.rap) {
+    const p = document.createElement("span");
+    p.className = "podpis-rap";
+    p.textContent = `🎤 ${poz.rap}`;
+    p.title = "Kto użył tego w tekście (wg tekstowo.pl)";
+    tekst.append(p);
   }
   const wNotatniku = (pamiec.notatnik()[wzorzec] || []).includes(poz.tekst);
   const gwiazdka = maly(wNotatniku ? "★" : "☆", wNotatniku, "Do notatnika", () => {
