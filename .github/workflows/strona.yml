@@ -49,6 +49,13 @@ jobs:
       - name: Budowanie danych
         run: python -X utf8 -m budowa.zbuduj --wyjscie site/dane
 
+      - name: Numer wersji w adresach plików JS (przeglądarka nie miesza starego kodu z nową stroną)
+        run: |
+          V="${GITHUB_SHA::8}"
+          sed -i "s#src=\"js/ui.js\"#src=\"js/ui.js?v=$V\"#" site/index.html
+          sed -i -E "s#(from \"\./[a-z]+\.js)\"#\1?v=$V\"#g" site/js/*.js
+          grep -c "?v=$V" site/index.html site/js/*.js
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
