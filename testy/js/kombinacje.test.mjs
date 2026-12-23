@@ -75,3 +75,29 @@ test("to samo słowo nie powtarza się w jednej kombinacji", () => {
   assert.ok(w.length > 0);
   assert.ok(w.every((k) => new Set(k.tekst.split(" ")).size === k.tekst.split(" ").length), JSON.stringify(w));
 });
+
+test("kategoria: każda kombinacja ma słowo z kategorii, jednosamogłoskowe też trafiają", () => {
+  const pulaK = { oa: [["woda", 500]] };
+  const krotkieK = { o: [["to", 760], ["co", 740]], a: [["ta", 700], ["na", 734]] };
+  const kategoria = { formy: new Set(["sok", "woda"]), pula: { o: [["sok", 0]], oa: [["woda", 500]] } };
+  const w = kombinacje("oa", pulaK, krotkieK, { slow: 2, kategoria });
+  assert.ok(w.length > 0);
+  assert.ok(w.some((k) => k.tekst === "sok na"));
+  assert.ok(w.every((k) => k.tekst.split(" ").some((s) => kategoria.formy.has(s))), JSON.stringify(w));
+});
+
+test("kategoria: bez opcji wynik jak dotąd", () => {
+  const bez = kombinacje("ooei", pula, krotkie, { slow: 2 });
+  const zPusta = kombinacje("ooei", pula, krotkie, { slow: 2, kategoria: undefined });
+  assert.deepEqual(zPusta, bez);
+});
+
+test("kategoria: słowo z kategorii tylko na ostatnim miejscu też trafia (przycinanie nie gubi)", () => {
+  const krotkieK = { o: [["to", 760]], a: [["ta", 700], ["na", 734]] };
+  const kategoria = { formy: new Set(["sok", "woda"]), pula: { o: [["sok", 0]], oa: [["woda", 500]] } };
+  const w = kombinacje("ao", {}, krotkieK, { slow: 2, kategoria });
+  assert.deepEqual(w.map((k) => k.tekst).sort(), ["na sok", "ta sok"]);
+  const w3 = kombinacje("aoa", { oa: [["woda", 500]] }, krotkieK, { slow: 3, kategoria, maxPowtorzen: 99 });
+  assert.ok(w3.some((k) => k.tekst === "na sok ta"));
+  assert.ok(w3.every((k) => k.tekst.split(" ").some((s) => kategoria.formy.has(s))));
+});

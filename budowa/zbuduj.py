@@ -11,7 +11,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from . import angielski, frazy, oceny, rap, wikidata, zrodla
+from . import angielski, frazy, kategorie, oceny, rap, slowosiec, wikidata, zrodla
 from .indeks import indeks_z_wynikami
 from .indeks import czestosci_wordfreq, wynik_zipf, zapisz_pule, zapisz_shardy, zbuduj_indeks
 from .samogloski import samogloski, wczytaj_wyjatki
@@ -29,6 +29,25 @@ def _slang_miejski(mini: bool):
     plik = FIX / "slang_miejski_mini.txt" if mini else ZRODLA / "slang_miejski.txt"
     if plik.exists():
         yield from zrodla.wpisy_listy(str(plik), zrodla.FLAGA_SLANG)
+
+
+MIN_ZIPF_POMIN = 4.0  # od tej częstości słowo, które jest też nie-rzeczownikiem, wypada z kategorii
+
+
+def _kategorie(out: Path, sgjp: str, odm: str, czestosci: dict, mini: bool) -> None:
+    if mini:
+        synsety, krawedzie = slowosiec.wyciag(str(FIX / "slowosiec_mini.sql"))
+    else:
+        synsety, krawedzie = slowosiec.wczytaj(str(ZRODLA / "slowosiec.tsv.gz"))
+    lematy = {l for _, ls in synsety.values() for l in ls}
+    formy, mnoga = zrodla.odmiany_sgjp(sgjp, lematy)
+    for lemat, f in zrodla.odmiany_odm(odm, lematy).items():
+        formy.setdefault(lemat, f)
+    czeste = {w for w, z in czestosci.items() if z >= MIN_ZIPF_POMIN}
+    pomin = zrodla.formy_nie_rzeczownika(sgjp, czeste)
+    staty = kategorie.zapisz_kategorie(synsety, krawedzie, formy, mnoga, czestosci, str(out), pomin=pomin)
+    print(f"kategorie: {staty['kategorie']} kategorii, {staty['wzory']} wzorów odmiany, "
+          f"{staty['bajty'] / 1e6:.0f} MB", flush=True)
 
 
 def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
@@ -95,6 +114,9 @@ def zbuduj(wyjscie: str, mini: bool = False, cache: str | None = None) -> dict:
     manifest["en"] = True
     zapisz_pule(indeks, str(out / "pula.json"))
     zapisz_pule(indeks_en, str(out / "pula_en.json"), n=8000, bez_flag=4 | 32)
+    del indeks, indeks_en, indeks_zagr, indeks_fraz, indeks_rap, indeksy  # pamięć na kategorie
+    _kategorie(out, sgjp, odm, czestosci, mini)
+    manifest["kategorie"] = True
     _zapisz_json(out / "en_wymowa.json", {s: angielski.warianty_slowa(s, cmu, respell)[0] for s, _ in wpisy_en})
 
     krotkie: dict[str, list] = defaultdict(list)

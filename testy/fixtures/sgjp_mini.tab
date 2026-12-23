@@ -41,3 +41,32 @@ Maria	Maria	subst:sg:nom:f	imię
 odpowiedzi	odpowiedź	subst:sg:gen:f	nazwa_pospolita	
 spokojnie	spokojnie	adv:pos		
 widzieliśmy	widzieć	praet:pl:m1:imperf		
+napój	napój	subst:sg:nom.acc:m3	nazwa_pospolita	
+napoju	napój	subst:sg:gen:m3	nazwa_pospolita	
+napoje	napój	subst:pl:nom.acc.voc:m3	nazwa_pospolita	
+napojów	napój	subst:pl:gen:m3	nazwa_pospolita	
+napojem	napój	subst:sg:inst:m3	nazwa_pospolita	
+napój	napoić	impt:sg:sec:perf		
+wódka	wódka	subst:sg:nom:f	nazwa_pospolita	
+wódki	wódka	subst:sg:gen:f	nazwa_pospolita	
+wódce	wódka	subst:sg:dat.loc:f	nazwa_pospolita	
+wódkę	wódka	subst:sg:acc:f	nazwa_pospolita	
+wódką	wódka	subst:sg:inst:f	nazwa_pospolita	
+wódko	wódka	subst:sg:voc:f	nazwa_pospolita	
+wódki	wódka	subst:pl:nom.acc.voc:f	nazwa_pospolita	
+wódek	wódka	subst:pl:gen:f	nazwa_pospolita	
+wódkom	wódka	subst:pl:dat:f	nazwa_pospolita	
+wódkami	wódka	subst:pl:inst:f	nazwa_pospolita	
+wódkach	wódka	subst:pl:loc:f	nazwa_pospolita	
+woda	woda:S	subst:sg:nom:f	nazwa_pospolita	
+wody	woda:S	subst:sg:gen:f	nazwa_pospolita	
+wodzie	woda:S	subst:sg:dat.loc:f	nazwa_pospolita	
+wody	woda:S	subst:pl:nom.acc.voc:f	nazwa_pospolita	
+wód	woda:S	subst:pl:gen:f	nazwa_pospolita	
+człowiek	człowiek	subst:sg:nom:m1	nazwa_pospolita	
+człowieka	człowiek	subst:sg:gen.acc:m1	nazwa_pospolita	
+ludzie	człowiek	subst:pl:nom.voc:m1	nazwa_pospolita	
+ludzi	człowiek	subst:pl:gen.acc:m1	nazwa_pospolita	
+Warszawa	Warszawa	subst:sg:nom:f	nazwa_geograficzna	
+Warszawie	Warszawa	subst:sg:dat.loc:f	nazwa_geograficzna	
+Warszawy	Warszawa	subst:sg:gen:f	nazwa_geograficzna	

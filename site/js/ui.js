@@ -5,6 +5,7 @@ import { szukaj, filtruj, FLAGI } from "./szukaj.js";
 import { kombinacje } from "./kombinacje.js";
 import { utworzPamiec } from "./pamiec.js";
 import { samogloski, parsujWyjatki } from "./samogloski.js";
+import { podpowiedzi, wczytajKategorie, zawez, opisPodpowiedzi, pulaKategorii } from "./kategorie.js";
 
 const $ = (id) => document.getElementById(id);
 const magazyn = utworzMagazyn();
@@ -17,6 +18,7 @@ const UKRYWANE_GDY_PUSTE = new Set(["frazy", "zagr", "en", "rap"]);
 const PORCJA = 100;
 const SAMOGLOSKI = ["a", "e", "i", "o", "u", "y"];
 const MAKS_WZORCOW_KOMBINACJI = 16;
+const INFO_KATEGORIA = "Pokazuję tylko polskie słowa z tej kategorii";
 
 const stan = {
   zakladka: "1",
@@ -31,6 +33,8 @@ const stan = {
   krotkieEn: null,
   kombiEn: [],
   zapytanie: 0,
+  kategoria: null, // { id, nazwa, opis, formy: Set, pula } — wybrana kategoria
+  katPodpowiedzi: [],
 };
 
 // ---------- dźwięk 👍 ----------
@@ -150,7 +154,7 @@ function rysujZakladki() {
     b.setAttribute("role", "tab");
     b.setAttribute("aria-selected", String(stan.zakladka === nazwa));
     b.innerHTML = `${etykieta}<span class="licznik">${n}</span>`;
-    b.onclick = () => { stan.zakladka = nazwa; rysujZakladki(); rysujListe(); };
+    b.onclick = () => { stan.zakladka = nazwa; rysujZakladki(); rysujListe(); zapiszAdres(); };
     nav.append(b);
   }
 }
@@ -295,6 +299,10 @@ function rysujStan(tekst) {
     el.textContent = "Kombinacje 2–3 słów działają tylko bez opcji „Rym tylko na końcu”.";
     return;
   }
+  if (stan.kategoria && !stan.lista.length && stan.zakladka !== "notatnik") {
+    el.textContent = `Brak słów z kategorii »${stan.kategoria.nazwa}« dla ${[...w.wykryte].join(" ")}. Spróbuj innej kategorii albo kliknij ×.`;
+    return;
+  }
   el.textContent = stan.lista.length ? `${stan.lista.length} wyników · wzorzec ${w.wykryte.toUpperCase()}` : "Brak wyników";
   if (w.obciete) el.textContent += " · za dużo „?” — pokazuję tylko część, zamień kilka jokerów na samogłoski";
 }
@@ -361,19 +369,32 @@ async function liczKombinacje(nr, wyniki) {
   let pula;
   try { pula = await pulaZMoimi(); } catch { return; }
   if (nr !== stan.zapytanie) return;
+  let kategoria;
+  if (stan.kategoria) {
+    pula = stan.pula; // bez „Moich słów” — nie mają kategorii
+    const k = stan.kategoria;
+    if (!k.pula) {
+      let wyj;
+      try { wyj = parsujWyjatki(await magazyn.tekst("wyjatki.txt")); } catch { return; }
+      if (nr !== stan.zapytanie || k !== stan.kategoria) return;
+      k.pula = pulaKategorii(k.formy, stan.pula, stan.krotkie, wyj);
+    }
+    kategoria = { formy: k.formy, pula: k.pula };
+  }
   const frazy = new Set(wyniki.zakladki.frazy.map((p) => p.tekst.toLowerCase()));
   const oceny = ocenyDoSzukania();
   const wzorce = wyniki.wzorce.slice(0, MAKS_WZORCOW_KOMBINACJI);
   for (const slow of [2, 3]) {
     const zebrane = new Map();
     for (const wz of wzorce) {
-      for (const k of kombinacje(wz, pula, stan.krotkie, { slow, frazy, oceny })) {
+      for (const k of kombinacje(wz, pula, stan.krotkie, { slow, frazy, oceny, kategoria })) {
         const st = zebrane.get(k.tekst);
         if (!st || k.wynik > st.wynik) zebrane.set(k.tekst, { ...k, flagi: 0, wzorzec: wz });
       }
     }
     stan.kombi[slow] = [...zebrane.values()].sort((a, b) => b.wynik - a.wynik).slice(0, 500);
   }
+  if (kategoria) return; // angielskich słów nie ma w kategoriach
   try {
     const pulaEn = await pulaAngielska();
     if (nr !== stan.zapytanie) return;
@@ -407,8 +428,14 @@ async function wykonajSzukanie() {
     return;
   }
   rysujStan("Szukam…");
-  const wyniki = await szukaj(wejscie, opcje(), magazyn, ocenyDoSzukania(), pamiec.mojeSlowa());
+  const moje = stan.kategoria ? [] : pamiec.mojeSlowa();
+  const wyniki = await szukaj(wejscie, opcje(), magazyn, ocenyDoSzukania(), moje);
   if (nr !== stan.zapytanie) return;
+  if (stan.kategoria && !wyniki.blad) {
+    wyniki.zakladki = zawez(wyniki.zakladki, stan.kategoria.formy);
+    wyniki.zakladki.en = []; // decyzja Kuby: przy kategorii bez angielskich
+  }
+  zapiszAdres();
   stan.wyniki = wyniki;
   stan.kombi = { "2": [], "3": [] };
   stan.kombiEn = [];
@@ -423,6 +450,142 @@ async function wykonajSzukanie() {
     rysujZakladki();
     if (["2", "3", "en"].includes(stan.zakladka)) rysujListe();
   }, 0);
+}
+
+// ---------- adres strony (link z wyszukiwaniem) ----------
+function zapiszAdres() {
+  const p = new URLSearchParams(location.search);
+  const q = $("pole").value.trim();
+  if (q) p.set("q", q); else p.delete("q");
+  if (stan.kategoria) p.set("kat", String(stan.kategoria.id)); else p.delete("kat");
+  if (stan.zakladka !== "1") p.set("z", stan.zakladka); else p.delete("z");
+  const qs = p.toString();
+  try { history.replaceState(null, "", qs ? `?${qs}` : location.pathname); } catch {}
+}
+
+// ---------- kategoria ----------
+let katNr = 0; // podpowiedzi (nowsze unieważniają starsze)
+let wyborNr = 0; // wczytywanie wybranej kategorii — osobno, żeby odświeżenie listy nie kasowało wyboru
+let katDebounce;
+let katTekst = null; // tekst, dla którego pokazano bieżące podpowiedzi
+
+function katInfo(tekst) {
+  $("kat-info").textContent = tekst;
+  $("kat-info").hidden = !tekst;
+}
+
+function schowajPodpowiedzi() {
+  clearTimeout(katDebounce);
+  katNr++;
+  katTekst = null;
+  $("kat-lista").hidden = true;
+  $("kat-lista").replaceChildren();
+  stan.katPodpowiedzi = [];
+}
+
+function odswiezKategorieUI() {
+  $("kategoria").classList.toggle("aktywna", !!stan.kategoria);
+  $("kat-wyczysc").hidden = !stan.kategoria && !$("kat-pole").value;
+}
+
+async function pokazPodpowiedzi() {
+  const tekst = $("kat-pole").value;
+  const nr = ++katNr;
+  odswiezKategorieUI();
+  if (!tekst.trim()) {
+    schowajPodpowiedzi();
+    katInfo(stan.kategoria ? INFO_KATEGORIA : "");
+    return;
+  }
+  let lista;
+  try {
+    lista = await podpowiedzi(tekst, magazyn);
+  } catch {
+    if (nr === katNr) katInfo("Nie udało się pobrać kategorii — spróbuj ponownie");
+    return;
+  }
+  if (nr !== katNr) return;
+  stan.katPodpowiedzi = lista;
+  katTekst = tekst;
+  const ul = $("kat-lista");
+  ul.replaceChildren();
+  for (const p of lista) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    const nazwa = document.createElement("b");
+    nazwa.textContent = p.nazwa;
+    b.append(nazwa, opisPodpowiedzi(p).slice(p.nazwa.length));
+    b.onclick = () => wybierzKategorie(p.id, p.nazwa);
+    li.append(b);
+    ul.append(li);
+  }
+  ul.hidden = !lista.length;
+  katInfo(lista.length ? "" : "Nie znam takiej kategorii — spróbuj innego słowa albo ogólniej, np. jedzenie, ubranie");
+}
+
+async function wybierzKategorie(id, nazwa) {
+  const nr = ++wyborNr;
+  schowajPodpowiedzi();
+  if (nazwa) $("kat-pole").value = nazwa;
+  katInfo("Wczytuję kategorię…");
+  let k;
+  try {
+    k = await wczytajKategorie(id, magazyn);
+  } catch {
+    if (nr === wyborNr) katInfo("Nie udało się pobrać kategorii — spróbuj ponownie");
+    if (!nazwa) uruchomSzukanie(0); // otwarcie z linku: pokaż chociaż wyniki bez kategorii
+    return;
+  }
+  if (nr !== wyborNr) return;
+  if (!k) {
+    toast("Ta kategoria już nie istnieje");
+    wyczyscKategorie();
+    uruchomSzukanie(0);
+    return;
+  }
+  schowajPodpowiedzi(); // mogła się otworzyć ponownie w trakcie wczytywania
+  stan.kategoria = { ...k, nazwa: nazwa || k.nazwa, pula: null };
+  $("kat-pole").value = stan.kategoria.nazwa;
+  odswiezKategorieUI();
+  katInfo(INFO_KATEGORIA);
+  uruchomSzukanie(0);
+}
+
+function wyczyscKategorie() {
+  wyborNr++;
+  const byla = !!stan.kategoria;
+  stan.kategoria = null;
+  $("kat-pole").value = "";
+  schowajPodpowiedzi();
+  katInfo("");
+  odswiezKategorieUI();
+  if (byla) uruchomSzukanie(0);
+  else zapiszAdres();
+}
+
+function podepnijKategorie() {
+  const pole = $("kat-pole");
+  pole.addEventListener("input", () => {
+    clearTimeout(katDebounce);
+    if (!pole.value.trim() && stan.kategoria) { wyczyscKategorie(); return; }
+    katDebounce = setTimeout(pokazPodpowiedzi, 200);
+  });
+  pole.addEventListener("keydown", async (e) => {
+    if (e.key === "Escape") schowajPodpowiedzi();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      pole.blur();
+      if (katTekst !== pole.value) { clearTimeout(katDebounce); await pokazPodpowiedzi(); } // lista nieaktualna
+      const p = katTekst === pole.value ? stan.katPodpowiedzi[0] : null;
+      if (p) wybierzKategorie(p.id, p.nazwa);
+    }
+  });
+  pole.addEventListener("focus", () => { if (pole.value.trim() && !stan.kategoria) pokazPodpowiedzi(); });
+  $("kat-wyczysc").onclick = wyczyscKategorie;
+  document.addEventListener("click", (e) => {
+    if (!$("kategoria").contains(e.target)) schowajPodpowiedzi();
+  });
 }
 
 // ---------- start ----------
@@ -476,6 +639,7 @@ async function start() {
   odswiezPrzyciskDzwieku();
   $("baner-pamiec").hidden = pamiec.dziala;
   podepnij();
+  podepnijKategorie();
   rysujHistorie();
   rysujMoje();
   rysujZakladki();
@@ -488,12 +652,11 @@ async function start() {
   try { stan.globalne = await magazyn.json("oceny.json"); } catch { stan.globalne = {}; }
   pulaZMoimi().catch(() => {});
   const parametry = new URLSearchParams(location.search);
-  if (parametry.get("q")) {
-    $("pole").value = parametry.get("q");
-    const zakl = parametry.get("z");
-    if (zakl && ZAKLADKI.some(([n]) => n === zakl)) stan.zakladka = zakl;
-    uruchomSzukanie(0);
-  }
+  const zakl = parametry.get("z");
+  if (zakl && ZAKLADKI.some(([n]) => n === zakl)) stan.zakladka = zakl;
+  if (parametry.get("q")) $("pole").value = parametry.get("q");
+  if (/^\d+$/.test(parametry.get("kat") ?? "")) wybierzKategorie(parametry.get("kat"), null); // sama uruchomi szukanie
+  else if (parametry.get("q")) uruchomSzukanie(0);
   $("pole").focus();
 }
 

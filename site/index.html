@@ -33,6 +33,17 @@
       </div>
       <p class="podpowiedz">Kliknij literę, żeby ją zmienić (? = dowolna). × usuwa literę.</p>
 
+      <div id="kategoria" class="kategoria">
+        <div class="kat-wiersz">
+          <input id="kat-pole" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="🏷 Kategoria, np. napoje, auta, broń" enterkeyhint="done"
+                 aria-label="Kategoria — pokaż tylko słowa z tego tematu" aria-controls="kat-lista">
+          <button id="kat-wyczysc" class="ikona" type="button" title="Wyłącz kategorię" hidden>×</button>
+        </div>
+        <ul id="kat-lista" class="kat-lista" hidden></ul>
+        <p id="kat-info" class="etykieta-mala kat-info" hidden></p>
+      </div>
+
       <details class="opcje">
         <summary>⚙ Więcej opcji</summary>
         <div class="przelaczniki">
@@ -95,6 +106,7 @@
       <li>CMU Pronouncing Dictionary — wymowa angielska, licencja BSD.</li>
       <li>Wikidata — nazwy zagraniczne, CC0.</li>
       <li>N-gramy NKJP (IPI PAN) — frazy, licencja CC BY.</li>
+      <li>Słowosieć (plWordNet) 4.5, © Politechnika Wrocławska / CLARIN-PL — kategorie słów, licencja plWordNet.</li>
     </ul>
     <p id="wersja-danych" class="etykieta-mala"></p>
     <form method="dialog"><button>Zamknij</button></form>

@@ -48,6 +48,19 @@ Słowa i frazy z tekstów Quebonafide i Taco Hemingwaya są na samej górze wyni
 Kumpel może też dopisywać własne słowa bezpośrednio na stronie (panel „Moje słowa” na dole) —
 działają od razu, ale tylko w jego przeglądarce.
 
+## Kategorie (🏷)
+
+Pole „Kategoria” pod wyszukiwarką zostawia tylko słowa z danego tematu (np. „napoje” → wódka, woda, cola).
+Kategorie i to, co do nich należy, pochodzą ze **Słowosieci (plWordNet) 4.5** — rzeczowniki i relacje „jest rodzajem”
+(np. wódka → alkohol → napój, Warszawa → miasto). Formy odmienione („wódce”, „napoje”) liczą się dzięki SGJP/SJP.
+
+- Wyciąg ze Słowosieci: `zrodla/slowosiec.tsv.gz` (ok. 5 MB). Odświeżenie: pobierz archiwum z
+  https://clarin-pl.eu/dspace/handle/11321/834 (ok. 375 MB) i uruchom
+  `python -X utf8 -m budowa.slowosiec sciezka/do/wordnet_work_4_5_sanitized.zip`, potem commit i push.
+- Przy włączonej kategorii nie ma słów angielskich ani „Moich słów” (Słowosieć ich nie zna).
+- Rozmiar na stronie: ok. 49 MB w `site/dane/kategorie` (27 940 kategorii, największy plik ok. 1,1 MB); strona dociąga je dopiero przy użyciu pola.
+- Link z kategorią: `?q=u a&kat=5268` (5268 = napój — numer znaczenia ze Słowosieci).
+
 ## Oceny kumpla (👍 / 👎)
 
 1. Kumpel klika na stronie **Eksportuj oceny** i wysyła Ci plik `oceny-RRRR-MM-DD.json`.
@@ -90,5 +103,6 @@ npm test                                      # testy JS (Node 24)
 - Słownik SJP.PL — CC BY 4.0, https://sjp.pl
 - wordfreq — CC BY-SA 4.0
 - CMUdict — BSD; Wikidata — CC0; n-gramy NKJP (IPI PAN) — CC BY
+- Słowosieć (plWordNet) 4.5, © Politechnika Wrocławska / CLARIN-PL — licencja plWordNet (https://clarin-pl.eu/dspace/handle/11321/834)
 - miejski.pl — same hasła slangu (serwis nie podaje licencji)
 - tekstowo.pl — tylko statystyka słów z tekstów Quebonafide i Taco Hemingwaya (bez tekstów), użytek niezarobkowy

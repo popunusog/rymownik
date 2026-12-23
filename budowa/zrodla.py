@@ -107,3 +107,53 @@ def wpisy_listy(sciezka: str, flagi: int) -> Iterator[tuple[str, int]]:
             linia = linia.split("#", 1)[0].strip()
             if linia:
                 yield linia, flagi
+
+
+def odmiany_sgjp(sciezka: str, lematy: set[str] | None = None) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """Rzeczowniki z SGJP: (lemat → formy, lemat → formy mianownika l. mnogiej). Lemat bez dopisku po „:”.
+    lematy: jeśli podane, tylko te (oszczędność pamięci)."""
+    formy: dict[str, set[str]] = {}
+    mnoga: dict[str, set[str]] = {}
+    with _otworz_tekst(sciezka) as f:
+        for linia in f:
+            if linia.startswith("#") or "\t" not in linia:
+                continue
+            kol = linia.rstrip("\r\n").split("\t")
+            if len(kol) < 3 or not kol[2].startswith("subst"):
+                continue
+            forma, lemat = kol[0], kol[1].split(":", 1)[0]
+            if not lemat or not poprawna_forma(forma) or (lematy is not None and lemat not in lematy):
+                continue
+            formy.setdefault(lemat, set()).add(forma)
+            if ":pl:" in kol[2] and "nom" in kol[2]:
+                mnoga.setdefault(lemat, set()).add(forma)
+    return formy, mnoga
+
+
+def odmiany_odm(sciezka: str, lematy: set[str] | None = None) -> dict[str, set[str]]:
+    """Słownik odmian SJP.pl: pierwsza forma w linii → wszystkie formy z linii."""
+    formy: dict[str, set[str]] = {}
+    with _otworz_tekst(sciezka) as f:
+        for linia in f:
+            lista = [s.strip() for s in linia.rstrip("\r\n").split(",")]
+            lista = [s for s in lista if s and poprawna_forma(s)]
+            if lista and (lematy is None or lista[0] in lematy):
+                formy.setdefault(lista[0], set()).update(lista)
+    return formy
+
+
+def formy_nie_rzeczownika(sciezka: str, kandydaci: set[str]) -> set[str]:
+    """Które z kandydatów (małe litery) SGJP zna też jako nie-rzeczownik (czasownik, spójnik, przymiotnik…).
+    Takie częste słowa („jak”, „ale”, „mam”) w kategoriach to zbitki, nie prawdziwe trafienia."""
+    wynik: set[str] = set()
+    with _otworz_tekst(sciezka) as f:
+        for linia in f:
+            if linia.startswith("#") or "\t" not in linia:
+                continue
+            kol = linia.rstrip("\r\n").split("\t")
+            if len(kol) < 3 or kol[2].startswith(("subst", "depr")):
+                continue
+            forma = kol[0].lower()
+            if forma in kandydaci:
+                wynik.add(forma)
+    return wynik
