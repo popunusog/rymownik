@@ -1,4 +1,4 @@
-"""Słowa i frazy z tekstów polskich raperów (tekstowo.pl) → podbicie w wynikach + podpis „kto tak rapował”.
+"""Słowa i frazy z tekstów polskich raperów (tekstowo.pl) i wierszy (poezja.org) → podbicie w wynikach + podpis „kto tak rapował”.
 
 Teksty piosenek NIE są publikowane: trzymamy je tylko lokalnie w budowa/cache/rap (gitignore),
 a do repo trafia wyłącznie statystyka: słowo/fraza (1–3 słowa), liczba użyć i podpis „Raper – Utwór”.
@@ -23,6 +23,8 @@ from pathlib import Path
 
 FLAGA_RAP = 128
 BAZA = "https://www.tekstowo.pl"
+BAZA_POEZJA = "https://poezja.org"
+PREFIKS_POEZJA = "poezja.org:"
 MIN_UTWOROW_FRAZY = 2
 _SLOWO = re.compile(r"[a-ząćęłńóśźż]+(?:'[a-z]+)?")
 _PRZERWA = re.compile(r"[,.!?;:()\"„”…–—\[\]]+")
@@ -54,6 +56,35 @@ def parsuj_utwor(tresc: str) -> tuple[str, str, str]:
         tekst = re.sub(r"<br\s*/?>", "\n", m.group(1))
         tekst = html.unescape(re.sub(r"<[^>]+>", "", tekst))
     return wykonawca.strip(), tytul.strip(), tekst
+
+
+def zrodlo(wpis: str) -> tuple[str, str]:
+    """Linia z zrodla/raperzy.txt: „slug” z tekstowo.pl albo „poezja.org:Autor_Nazwa” (wiersze z poezja.org)."""
+    if wpis.startswith(PREFIKS_POEZJA):
+        return "poezja", wpis[len(PREFIKS_POEZJA):]
+    return "tekstowo", wpis
+
+
+def parsuj_poezja_autora(tresc: str, autor: str) -> list[str]:
+    wiersze: list[str] = []
+    for sciezka in re.findall(rf'href="(?:{re.escape(BAZA_POEZJA)})?(/wz/{re.escape(autor)}/\d+/[^"/?#]+)"', tresc):
+        if sciezka not in wiersze:
+            wiersze.append(sciezka)
+    return wiersze
+
+
+def parsuj_poezja_wiersz(tresc: str) -> tuple[str, str, str]:
+    m = re.search(r'<h1 itemprop="name">(.*?)</h1>', tresc, re.S)
+    tytul = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else ""
+    m = re.search(r'itemprop="author"[^>]*>(.*?)</a>', tresc, re.S)
+    autor = html.unescape(m.group(1)).strip() if m else ""
+    m = re.search(r'<div itemprop="text">(.*?)</p>', tresc, re.S)
+    tekst = ""
+    if m:
+        tekst = re.sub(r"<br\s*/?>", "\n", m.group(1))
+        tekst = html.unescape(re.sub(r"<[^>]+>", "", tekst))
+        tekst = "\n".join(l.strip() for l in tekst.splitlines() if "http" not in l and "www." not in l).strip()
+    return autor, tytul, tekst
 
 
 def _ngramy(tekst: str):
@@ -97,7 +128,7 @@ def zlicz(utwory: list[tuple[str, str, str]]) -> dict[str, Rap]:
 def zapisz(staty: dict[str, Rap], sciezka: str) -> None:
     otworz = gzip.open if sciezka.endswith(".gz") else open
     with otworz(sciezka, "wt", encoding="utf-8", newline="\n") as f:
-        f.write("# Statystyka słów z tekstów polskiego rapu (tekstowo.pl). Bez tekstów piosenek — tylko słowa, liczby i podpisy.\n")
+        f.write("# Statystyka słów z tekstów polskiego rapu (tekstowo.pl) i wierszy (poezja.org). Bez tekstów piosenek i wierszy — tylko słowa, liczby i podpisy.\n")
         f.write("tekst\tliczba\tpodpis\n")
         for t in sorted(staty):
             f.write(f"{t}\t{staty[t].liczba}\t{staty[t].podpis}\n")
@@ -153,8 +184,33 @@ def _z_cache(url: str, plik: Path, opoznienie: float) -> str:
     return tresc
 
 
+def _pobierz_wiersze(autor: str, cache: Path, opoznienie: float, maks: int):
+    katalog = cache / f"poezja-{autor}"
+    try:
+        sciezki = parsuj_poezja_autora(_z_cache(f"{BAZA_POEZJA}/wz/{autor}/", katalog / "_lista.html", opoznienie), autor)
+    except Exception as e:  # noqa: BLE001
+        print(f"{autor}: {e}", file=sys.stderr)
+        return
+    ok = 0
+    for s in sciezki[:maks]:
+        try:
+            tresc = _z_cache(BAZA_POEZJA + s, katalog / (s.rsplit("/", 2)[1] + ".html"), opoznienie)
+        except Exception as e:  # noqa: BLE001
+            print(f"{s}: {e}", file=sys.stderr)
+            continue
+        kto, tytul, tekst = parsuj_poezja_wiersz(tresc)
+        if tekst.strip():
+            ok += 1
+            yield kto or autor.replace("_", " "), tytul or s, tekst
+    print(f"{autor} (poezja.org): {ok} wierszy", file=sys.stderr, flush=True)
+
+
 def pobierz_utwory(slugi: list[str], cache: Path, opoznienie: float = 1.0, maks: int = 300):
-    for slug in slugi:
+    for wpis in slugi:
+        typ, slug = zrodlo(wpis)
+        if typ == "poezja":
+            yield from _pobierz_wiersze(slug, cache, opoznienie, maks)
+            continue
         sciezki: list[str] = []
         strona = 1
         while len(sciezki) < maks:

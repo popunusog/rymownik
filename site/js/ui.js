@@ -11,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const magazyn = utworzMagazyn();
 const pamiec = utworzPamiec();
 const ZAKLADKI = [
-  ["1", "1 słowo"], ["2", "2 słowa"], ["3", "3 słowa"], ["rap", "🎤 Quebo / Taco / Słoń"], ["frazy", "Frazy"],
+  ["1", "1 słowo"], ["2", "2 słowa"], ["3", "3 słowa"], ["rap", "🎤 Rap i poezja"], ["frazy", "Frazy"],
   ["pl", "Nazwy polskie"], ["zagr", "Nazwy zagraniczne"], ["en", "Angielskie"], ["notatnik", "★ Notatnik"],
 ];
 const UKRYWANE_GDY_PUSTE = new Set(["frazy", "zagr", "en", "rap"]);

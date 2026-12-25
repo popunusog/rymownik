@@ -73,3 +73,21 @@ def test_slowa_raperow_zawsze_nad_zwyklymi():
 def test_apostrof_zostaje_w_slowie():
     st = rap.zlicz([("Taco", "A", "It’s too late"), ("Taco", "B", "it's too much")])
     assert "it's too" in st and "it s" not in st
+
+
+def test_poezja_lista_wierszy_autora():
+    html = (FIX / "poezja_autor.html").read_text(encoding="utf-8")
+    assert rap.parsuj_poezja_autora(html, "Czeslaw_Milosz") == [
+        "/wz/Czeslaw_Milosz/7851/Nadzieja", "/wz/Czeslaw_Milosz/2524/Campo_di_Fiori"]
+
+
+def test_poezja_wiersz_autor_tytul_tekst_bez_linkow():
+    autor, tytul, tekst = rap.parsuj_poezja_wiersz((FIX / "poezja_wiersz.html").read_text(encoding="utf-8"))
+    assert (autor, tytul) == ("Czesław Miłosz", "Nadzieja")
+    assert "Że ziemia nie jest snem, lecz żywym ciałem," in tekst.splitlines()
+    assert "http" not in tekst and "milosz.pl" not in tekst
+
+
+def test_zrodlo_z_listy_raperow():
+    assert rap.zrodlo("pezet") == ("tekstowo", "pezet")
+    assert rap.zrodlo("poezja.org:Czeslaw_Milosz") == ("poezja", "Czeslaw_Milosz")

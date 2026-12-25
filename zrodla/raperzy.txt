@@ -1,5 +1,8 @@
-# Raperzy, których słowa i frazy idą na samą górę wyników (adres na tekstowo.pl: tekstowo.pl/<nazwa>). Jedna nazwa w linii.
+# Raperzy i poeci, których słowa i frazy idą na samą górę wyników. Jedna nazwa w linii: nazwa z adresu tekstowo.pl (tekstowo.pl/<nazwa>) albo poezja.org:<Autor> (poezja.org/wz/<Autor>/).
 quebonafide
 taco-hemingway
 slon-2
 slon-mikser
+malik-montana
+poezja.org:Wislawa_Szymborska
+poezja.org:Czeslaw_Milosz
