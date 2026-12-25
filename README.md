@@ -34,13 +34,13 @@ Plik `zrodla/slang.txt` — jedno słowo (forma) w linii. Na stronie dostaje zna
 Do tego `zrodla/slang_miejski.txt` — ok. 25 tys. haseł z miejski.pl (same hasła, bez definicji;
 odświeżenie: `python -X utf8 -m budowa.slang`, ok. 25 min). Są tam też wulgaryzmy — świadomie zostawione.
 
-## Słowa Quebo i Taco (🎤)
+## Słowa Quebo, Taco i Słonia (🎤)
 
-Słowa i frazy z tekstów Quebonafide i Taco Hemingwaya są na samej górze wyników, mają podpis
-„🎤 Raper – Utwór” i osobną zakładkę „Quebo / Taco”.
+Słowa i frazy z tekstów Quebonafide, Taco Hemingwaya i Słonia (solo i Słoń & Mikser) są na samej górze wyników, mają podpis
+„🎤 Raper – Utwór” i osobną zakładkę „Quebo / Taco / Słoń”.
 
 - Lista raperów: `zrodla/raperzy.txt` (nazwa z adresu tekstowo.pl, np. `tekstowo.pl/pezet` → `pezet`).
-- Odświeżenie po dopisaniu raperów: `python -X utf8 -m budowa.rap` (1 zapytanie/s, ok. 6 min na dwóch raperów;
+- Odświeżenie po dopisaniu raperów: `python -X utf8 -m budowa.rap` (1 zapytanie/s, ok. 3 min na rapera;
   pobrane strony leżą w `budowa/cache/rap` i nie są pobierane drugi raz), potem commit `zrodla/rap.tsv.gz` i push.
 - **Teksty piosenek nie trafiają do repozytorium ani na stronę** — tylko słowo/fraza, liczba użyć i podpis.
   Frazy 2–3-wyrazowe tylko, jeśli padły w co najmniej 2 różnych utworach.
@@ -92,7 +92,7 @@ npm test                                      # testy JS (Node 24)
 
 - Wynik słowa = częstość Zipfa z `wordfreq` × 100 (0–800). Słowa nieznane mają 0 i są na końcu, ale nie znikają.
 - Wariant niepewny (np. „Maria” czytana jako ma-ri-ja): −100.
-- Użyte przez Quebo/Taco: +1000 do +1300 — zawsze nad zwykłymi słowami.
+- Użyte przez Quebo/Taco/Słonia: +1000 do +1300 — zawsze nad zwykłymi słowami.
 - Oceny kumpla: 👍 +200 za każdy, jeden 👎 −1000, dwa 👎 — ukryte.
 - Kombinacje: najsłabsze słowo w kombinacji − 150 za każde dodatkowe słowo (+300 jeśli to prawdziwa fraza);
   każde słowo najwyżej 2 razy na liście; z puli 60 000 najczęstszych zwykłych słów (bez nazw własnych i skrótów).
@@ -105,4 +105,4 @@ npm test                                      # testy JS (Node 24)
 - CMUdict — BSD; Wikidata — CC0; n-gramy NKJP (IPI PAN) — CC BY
 - Słowosieć (plWordNet) 4.5, © Politechnika Wrocławska / CLARIN-PL — licencja plWordNet (https://clarin-pl.eu/dspace/handle/11321/834)
 - miejski.pl — same hasła slangu (serwis nie podaje licencji)
-- tekstowo.pl — tylko statystyka słów z tekstów Quebonafide i Taco Hemingwaya (bez tekstów), użytek niezarobkowy
+- tekstowo.pl — tylko statystyka słów z tekstów Quebonafide, Taco Hemingwaya i Słonia (bez tekstów), użytek niezarobkowy
